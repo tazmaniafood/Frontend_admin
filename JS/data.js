@@ -36,12 +36,12 @@ function seed(){
   return [
     o(1041,2,'nuevo','Laura M.','+1 408 555 0141','1180 Lincoln Ave, San Jose',[{q:1,n:'Pizza Hawaiana',d:'Familiar · Borde de bocadillo'},{q:2,n:'Coca-Cola'}],32),
     o(1040,6,'nuevo','Jorge P.','+1 669 555 0177','455 Park Ave, San Jose',[{q:1,n:'La Rebosá',d:'Extra: Huevo'}],20.5),
-    o(1039,11,'cocina1','Ana R.','+1 408 555 0102','77 Race St, San Jose',[{q:1,n:'Pizza a tu gusto',d:'Medium · Pollo, Champiñones, Maíz'},{q:1,n:'Perro salvaje'}],32),
-    o(1038,17,'cocina2','Miguel S.','+1 650 555 0190','2010 The Alameda, San Jose',[{q:2,n:'Gran Burguer',d:'Extra: Tocineta'},{q:2,n:'Pepsi'}],35),
+    o(1039,11,'cocina1','Ana R.','+1 408 555 0102','77 Race St, San Jose',[{q:1,n:'Pizza a tu gusto',d:'Medium · Pollo, Champiñones, Maíz'},{q:1,n:'Sprite'}],24.5),
+    o(1038,17,'cocina2','Miguel S.','+1 650 555 0190','2010 The Alameda, San Jose',[{q:2,n:'La Pa\'l Filo',d:'Extra: Tocineta'},{q:2,n:'Pepsi'}],41),
     o(1037,24,'listo','Valentina C.','+1 408 555 0133','63 N Keeble Ave, San Jose',[{q:1,n:'Pizza La 4K',d:'Personal'}],22),
     o(1036,31,'listo','Pedro G.','+1 669 555 0118','300 Meridian Ave, San Jose',[{q:1,n:'La Mazorcada de la Esquina',d:'Extra: Queso extra'},{q:1,n:'Sprite'}],20),
     o(1035,38,'listo','Sofía L.','+1 408 555 0165','901 Bird Ave, San Jose',[{q:1,n:'Pizza Californiana',d:'Familiar'}],29,'Carlos'),
-    o(1034,55,'entregado','Camilo H.','+1 650 555 0124','150 Stockton Ave, San Jose',[{q:3,n:'Perro salvaje'}],30,'Daniela'),
+    o(1034,55,'entregado','Camilo H.','+1 650 555 0124','150 Stockton Ave, San Jose',[{q:2,n:'La Mazorcada de la Esquina'}],32,'Daniela'),
     o(1033,70,'entregado','Isabel T.','+1 408 555 0187','520 W San Carlos St, San Jose',[{q:1,n:'Pizza Camarones',d:'Medium'},{q:1,n:'Coca-Cola'}],28.5,'Andrés'),
     o(1032,95,'cancelado','Tomás V.','+1 408 555 0199','88 S 4th St, San Jose',[{q:1,n:'Pizza Pepperoni',d:'Medium'}],19)
   ];

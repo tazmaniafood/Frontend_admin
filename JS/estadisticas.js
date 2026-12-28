@@ -24,14 +24,13 @@ const hora=h=>(h%12||12)+(h<12?' am':' pm');
 
 /* ---------- Lo más vendido (unidades en la semana) ---------- */
 const PIZZAS=[['Hawaiana',64],['Pepperoni',52],['La 4K',37],['Pizza a tu gusto',33],['Camarones',26],['Tropical',22],['Californiana',19],['Legendaria',15],['Ay Dios Mío',12]];
-const BURGUERS=[['Gran Burguer',58],['Burguer de carne',34],['Burguer de pollo',27]];
-const OTROS=[['La Rebosá',61],['Perro salvaje',55],['La Pa\'l Filo',38],['La Mazorcada de la Esquina',36]];
+const OTROS=[['La Rebosá',61],['La Pa\'l Filo',38],['La Mazorcada de la Esquina',36]];
 const BEBIDAS=[['Coca-Cola',74,21,18],['Pepsi',39,12,9],['Sprite',31,10,6]]; // [marca, lata, 1.5 L, 2 L]
-const TOPPINGS=[['Queso extra',96,'Pizza'],['Tocineta',71,'Burguer'],['Jalapeño',44,'Perro'],['Pepperoni',41,'Pizza'],['Champiñones',38,'Pizza'],
-  ['Maíz',35,'Mazorcada'],['Pollo desmechado',33,'Salchipapas'],['Jamón',31,'Pizza'],['Chorizo',27,'Salchipapas'],['Piña',25,'Pizza'],
-  ['Carne desmechada',22,'Mazorcada'],['Cebolla',21,'Burguer'],['Camarones',18,'Pizza'],['Carne molida',16,'Perro'],['Pimentón',14,'Pizza'],
-  ['Tomate',12,'Burguer'],['Durazno',8,'Pizza'],['Cereza',6,'Pizza']];
-const SALSAS=[['Salsa rosada',142,'Salchipapas'],['Salsa de tomate',118,'Perro'],['Salsa verde',67,'Burguer']];
+const TOPPINGS=[['Queso extra',96,'Pizza'],['Tocineta',71,'Salchicosteñas'],['Jalapeño',44,'Salchicosteñas'],['Pepperoni',41,'Pizza'],['Champiñones',38,'Pizza'],
+  ['Maíz',35,'Mazorcada'],['Pollo desmechado',33,'Salchicosteñas'],['Jamón',31,'Pizza'],['Chorizo',27,'Salchicosteñas'],['Piña',25,'Pizza'],
+  ['Carne desmechada',22,'Mazorcada'],['Cebolla',21,'Salchicosteñas'],['Camarones',18,'Pizza'],['Carne molida',16,'Salchicosteñas'],['Pimentón',14,'Pizza'],
+  ['Tomate',12,'Salchicosteñas'],['Durazno',8,'Pizza'],['Cereza',6,'Pizza']];
+const SALSAS=[['Salsa rosada',142,'Salchicosteñas'],['Salsa de tomate',118,'Salchicosteñas'],['Salsa verde',67,'Salchicosteñas']];
 const TAMANOS=[['Familiar',138],['Medium',112],['Personal',71]];
 const BORDES=[['Normal',176],['Queso',89],['Bocadillo',56]];
 const MEDIOS=[['Stripe',353],['Efectivo',121]];
@@ -40,7 +39,7 @@ const TIPO=[['Domicilio',318],['Para llevar',156]];
 const GASTOS=[['Ingredientes e insumos',3650],['Nómina',1820],['Arriendo',560],['Servicios (luz, gas, agua)',310],['Empaques',240],['Comisiones de Stripe',230],['Domicilios (gasolina)',120],['Publicidad',50]];
 const GASTOS_DIA=[820,860,950,1060,1320,1240,730];
 const GASTOS_ANTERIOR=6610;
-const PLATOS=[...PIZZAS.map(([n,q])=>[n.startsWith('Pizza')?n:'Pizza '+n,q]),...BURGUERS,...OTROS].sort((a,b)=>b[1]-a[1]);
+const PLATOS=[...PIZZAS.map(([n,q])=>[n.startsWith('Pizza')?n:'Pizza '+n,q]),...OTROS].sort((a,b)=>b[1]-a[1]);
 const suma=a=>a.reduce((t,f)=>t+f[1],0);
 const bebTot=BEBIDAS.map(([n,a,b,c])=>[n,a+b+c,`Lata ${a} · 1.5 L ${b} · 2 L ${c}`]).sort((a,b)=>b[1]-a[1]);
 const tamBeb=[['Lata',BEBIDAS.reduce((t,b)=>t+b[1],0)],['1.5 L',BEBIDAS.reduce((t,b)=>t+b[2],0)],['2 L',BEBIDAS.reduce((t,b)=>t+b[3],0)]];
@@ -87,8 +86,7 @@ const dato=(et,v)=>`<div class="dato"><small>${et}</small><b>${v}</b></div>`;
 const PROD={
   top:['Top 10',()=>bloque('Los 10 platos más vendidos','unidades de la semana',lista(PLATOS.slice(0,10),'unidades',true))],
   pizzas:['Pizzas',()=>bloque('Pizzas',`${suma(PIZZAS)} vendidas`,lista(PIZZAS,'pizzas',true),'naranja')],
-  burguers:['Burguers',()=>bloque('Burguers',`${suma(BURGUERS)} vendidas`,lista(BURGUERS,'burguers'),'amarillo')],
-  otros:['Perros, salchipapas y mazorcada',()=>bloque('Perros, salchipapas y mazorcada',`${suma(OTROS)} vendidos`,lista(OTROS,'unidades'),'rojo')],
+  otros:['Salchicosteñas y mazorcada',()=>bloque('Salchicosteñas y mazorcada',`${suma(OTROS)} vendidas`,lista(OTROS,'unidades'),'rojo')],
   bebidas:['Bebidas',()=>`<div class="dos-col">${bloque('Por marca',`${suma(bebTot)} bebidas`,lista(bebTot,'bebidas'),'azul')}${bloque('Por tamaño','todas las marcas',lista(tamBeb,'bebidas'),'azul')}</div>`],
   toppings:['Toppings',()=>bloque('Toppings extra','veces pedido y plato donde más se pide',lista(TOPPINGS.map(([n,q,p])=>[n,q,'Más en '+p]),'veces',true),'verde')],
   salsas:['Salsas',()=>bloque('Salsas extra','veces pedida y plato donde más se pide',lista(SALSAS.map(([n,q,p])=>[n,q,'Más en '+p]),'veces'),'rojo')],
