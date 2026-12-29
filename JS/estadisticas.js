@@ -59,9 +59,13 @@ function estrellas(n){ // 5 estrellas con relleno parcial
     return `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><defs><linearGradient id="e${i}"><stop offset="${f}%" stop-color="#FFB700"/><stop offset="${f}%" stop-color="#FFF1DC" stop-opacity=".18"/></linearGradient></defs><path fill="url(#e${i})" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>`}).join('')}</span>`;
 }
 const maxG=Math.max(...GOOGLE.dist.map(d=>d[1]));
+/* los cinco días en chiquito, para ver la forma de la semana de una mirada */
+const mini=v=>{const m=Math.max(...v);return `<span class="mini" aria-hidden="true">${v.map(x=>`<i style="height:${Math.round(x/m*100)}%"></i>`).join('')}</span>`};
+const gastoTot=suma(GASTOS),ganTot=ingresos-gastoTot;
 document.getElementById('kpis').innerHTML=`
-  <div class="kpi k-ing"><small>Ingresos de la semana</small><b>${fmt0(ingresos)}</b><em>${vs(ingresos,ANTERIOR.ingresos)}</em></div>
-  <div class="kpi k-ped"><small>Pedidos de la semana</small><b>${num(pedidos)}</b><em>${vs(pedidos,ANTERIOR.pedidos)}</em></div>
+  <div class="kpi c-venta"><small>Ingresos</small><b>${fmt0(ingresos)}</b>${mini(SEMANA.map(d=>d[1]))}<em>${vs(ingresos,ANTERIOR.ingresos)}</em></div>
+  <div class="kpi c-gana"><small>Ganancia</small><b>${fmt0(ganTot)}</b>${mini(SEMANA.map(d=>d[1]-d[2]))}<em>${vs(ganTot,ANTERIOR.ingresos-GASTOS_ANTERIOR)}</em></div>
+  <div class="kpi c-venta"><small>Pedidos</small><b>${num(pedidos)}</b>${mini(SEMANA.map(d=>d[0]))}<em>${vs(pedidos,ANTERIOR.pedidos)}</em></div>
   <div class="kpi k-google">
     <div class="g-nota"><small><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.5c2.1-1.9 3.3-4.7 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.4-1 7.2-2.7l-3.5-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.2v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.2a11 11 0 0 0 0 9.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.1-3.1A11 11 0 0 0 2.2 7.1l3.6 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg> Calificación en Google</small>
       <div class="g-fila"><b>${GOOGLE.nota.toFixed(1)}</b>${estrellas(GOOGLE.nota)}</div>
@@ -82,18 +86,19 @@ function lista(filas,unidad,dos){ // filas: [nombre, cantidad, detalle opcional]
     <span class="pista"><i style="width:${(q/max*100).toFixed(1)}%"${i===0?' class="lider"':''}></i></span>
     <b>${unidad==='dólares'?fmt0(q):num(q)}</b><span class="pc">${pct(q,total)}</span></li>`).join('')}</ol>`;
 }
-const bloque=(tit,sub,html,col='naranja')=>`<div class="bloque-est col-${col}"><h3>${tit}${sub?` <small>${sub}</small>`:''}</h3>${html}</div>`;
+const bloque=(tit,sub,html,col='venta')=>`<div class="bloque-est c-${col}"><h3>${tit}${sub?` <small>${sub}</small>`:''}</h3>${html}</div>`;
 const dato=(et,v)=>`<div class="dato"><small>${et}</small><b>${v}</b></div>`;
 
 /* ---------- Vistas ---------- */
+const platos=(t,s,h)=>bloque(t,s,h,'plato');
 const PROD={
-  top:['Top 10',()=>bloque('Los 10 platos más vendidos','unidades de la semana',lista(PLATOS.slice(0,10),'unidades',true))],
-  pizzas:['Pizzas',()=>bloque('Pizzas',`${suma(PIZZAS)} vendidas`,lista(PIZZAS,'pizzas',true),'naranja')],
-  otros:['Salchicosteñas y mazorcada',()=>bloque('Salchicosteñas y mazorcada',`${suma(OTROS)} vendidas`,lista(OTROS,'unidades'),'rojo')],
-  bebidas:['Bebidas',()=>`<div class="dos-col">${bloque('Por marca',`${suma(bebTot)} bebidas`,lista(bebTot,'bebidas'),'azul')}${bloque('Por tamaño','todas las marcas',lista(tamBeb,'bebidas'),'azul')}</div>`],
-  toppings:['Toppings',()=>bloque('Toppings extra','veces pedido y plato donde más se pide',lista(TOPPINGS.map(([n,q,p])=>[n,q,'Más en '+p]),'veces',true),'verde')],
-  salsas:['Salsas',()=>bloque('Salsas extra','veces pedida y plato donde más se pide',lista(SALSAS.map(([n,q,p])=>[n,q,'Más en '+p]),'veces'),'rojo')],
-  pizza:['Tamaño y borde',()=>`<div class="dos-col">${bloque('Tamaño de pizza','',lista(TAMANOS,'pizzas'),'naranja')}${bloque('Borde de pizza','',lista(BORDES,'pizzas'),'amarillo')}</div>`]
+  top:['Top 10',()=>platos('Los 10 platos más vendidos','unidades de la semana',lista(PLATOS.slice(0,10),'unidades',true))],
+  pizzas:['Pizzas',()=>platos('Pizzas',`${suma(PIZZAS)} vendidas`,lista(PIZZAS,'pizzas',true))],
+  otros:['Salchicosteñas y mazorcada',()=>platos('Salchicosteñas y mazorcada',`${suma(OTROS)} vendidas`,lista(OTROS,'unidades'))],
+  bebidas:['Bebidas',()=>`<div class="dos-col">${platos('Por marca',`${suma(bebTot)} bebidas`,lista(bebTot,'bebidas'))}${platos('Por tamaño','todas las marcas',lista(tamBeb,'bebidas'))}</div>`],
+  toppings:['Toppings',()=>platos('Toppings extra','veces pedido y plato donde más se pide',lista(TOPPINGS.map(([n,q,p])=>[n,q,'Más en '+p]),'veces',true))],
+  salsas:['Salsas',()=>platos('Salsas extra','veces pedida y plato donde más se pide',lista(SALSAS.map(([n,q,p])=>[n,q,'Más en '+p]),'veces'))],
+  pizza:['Tamaño y borde',()=>`<div class="dos-col">${platos('Tamaño de pizza','',lista(TAMANOS,'pizzas'))}${platos('Borde de pizza','',lista(BORDES,'pizzas'))}</div>`]
 };
 let vista='ventas',prod='top';
 const VISTAS={
@@ -113,10 +118,10 @@ const VISTAS={
         <div class="rg rg-mayor"><small>Mayor gasto</small><b>${GASTOS[0][0].split(' ')[0]}</b><em>${pct(GASTOS[0][1],gastos)} de los gastos</em></div>
       </div>
       <div class="dos-col graf">
-        ${bloque('Ganancia por día','ingresos menos gastos',barras(gan,'dias verde'),'verde')}
-        ${bloque('Gastos por categoría',`${fmt0(gastos)} en total`,lista(GASTOS.map(([n,v])=>[n,v]),'dólares'),'rojo')}
+        ${bloque('Ganancia por día','ingresos menos gastos',barras(gan,'dias'),'gana')}
+        ${bloque('Gastos por categoría',`${fmt0(gastos)} en total`,lista(GASTOS.map(([n,v])=>[n,v]),'dólares'),'gasto')}
       </div>`},
-  pagos:()=>`<div class="dos-col">${bloque('Medios de pago',`${suma(MEDIOS)} pedidos`,lista(MEDIOS,'pedidos'),'morado')}${bloque('Domicilio o para llevar',`${suma(TIPO)} pedidos`,lista(TIPO,'pedidos'),'azul')}</div>`
+  pagos:()=>`<div class="dos-col">${bloque('Medios de pago',`${suma(MEDIOS)} pedidos`,lista(MEDIOS,'pedidos'))}${bloque('Domicilio o para llevar',`${suma(TIPO)} pedidos`,lista(TIPO,'pedidos'))}</div>`
 };
 function pintar(){
   document.querySelectorAll('[data-vista]').forEach(b=>{const on=b.dataset.vista===vista;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});

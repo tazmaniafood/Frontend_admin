@@ -1,97 +1,50 @@
-/* Cocina: tablero de 4 columnas (Nuevos → En preparación con el cocinero 1 o el 2 → Listos).
-   Los tickets se mueven ARRASTRÁNDOLOS de una columna a otra. Con mouse se arrastra directo;
-   con el dedo se mantiene presionado un momento (así deslizar sigue moviendo la página).
-   Mientras se arrastra aparece abajo una zona para cancelar el pedido.
-   Con teclado: enfocar un ticket y usar ← / → para moverlo de columna.
-   Al quedar listo pasa a Entregas (En reparto si es a domicilio, Para llevar si se recoge). */
+/* Cocina: 4 columnas (Nuevos → Cocinero 1 / Cocinero 2 → Listos). Todo se hace con botones:
+   - Un pedido nuevo se acepta con "Cocinero 1" o "Cocinero 2" y pasa a su columna.
+   - El que lo prepara toca "Listo" y el pedido pasa a Entregas.
+   - Cada cambio deja un aviso con "Deshacer" por si se tocó el que no era. */
 (()=>{
 let d=PF.load();
-const ORDEN=['nuevo','cocina1','cocina2','listo'];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-
+const boton=(o,a,cls,txt,lab)=>`<button class="${cls}" type="button" data-a="${a}" aria-label="${lab} #${o.id}">${txt}</button>`;
+function acciones(o){
+  if(o.estado==='nuevo')return `<div class="acepta"><p>¿Quién lo prepara?</p>${boton(o,'cocina1','b-coc c1','Cocinero 1','Cocinero 1 acepta el pedido')}${boton(o,'cocina2','b-coc c2','Cocinero 2','Cocinero 2 acepta el pedido')}</div>${boton(o,'cancelado','b-cancela','Cancelar pedido','Cancelar el pedido')}`;
+  if(o.estado==='listo')return '';
+  return boton(o,'listo','b-coc listo','✓ Listo','Marcar listo el pedido')+boton(o,'cancelado','b-cancela','Cancelar pedido','Cancelar el pedido');
+}
 function ticket(o){
-  const min=PF.minutos(o.creado),tarde=o.estado!=='listo'&&min>=15;
-  return `<article class="ticket${tarde?' tarde':''}" data-id="${o.id}" tabindex="0" aria-roledescription="ticket arrastrable"
-      aria-label="Pedido ${o.id}. ${PF.vis(o).t}. Arrástralo a otra columna o usa las flechas izquierda y derecha.">
+  const tarde=o.estado!=='listo'&&PF.minutos(o.creado)>=15;
+  return `<article class="ticket${tarde?' tarde':''}" data-id="${o.id}">
     <header><b>#${o.id}</b><span class="t">${PF.hace(o.creado)}</span><span class="para">${o.tipo==='llevar'?'Para llevar':'A domicilio'} · ${esc(o.cliente)}</span></header>
     <ul>${o.items.map(i=>`<li><b>${esc(i.q)}×</b> ${esc(i.n)}${i.d?`<small>${esc(i.d)}</small>`:''}</li>`).join('')}</ul>
+    ${acciones(o)}
   </article>`;
 }
+const VACIO={nuevo:'No hay pedidos nuevos',cocina1:'Cocinero 1 está libre',cocina2:'Cocinero 2 está libre',listo:'Nada listo todavía'};
 function pintar(){
-  if(arr)return; // no repintar mientras se arrastra
   document.querySelectorAll('.col').forEach(c=>{
-    const lista=d.filter(o=>o.estado===c.dataset.estado).sort((a,b)=>a.creado-b.creado);
+    const e=c.dataset.estado,lista=d.filter(o=>o.estado===e).sort((a,b)=>a.creado-b.creado);
     c.querySelector('.n').textContent=lista.length;
-    c.querySelector('.lista').innerHTML=lista.length?lista.map(ticket).join(''):'<p class="empty">Arrastra un pedido aquí</p>';
+    c.querySelector('.lista').innerHTML=lista.length?lista.map(ticket).join(''):`<p class="empty">${VACIO[e]}</p>`;
   });
 }
-function mover(id,estado){
-  const o=d.find(x=>x.id===+id);if(!o||o.estado===estado)return;
-  if(estado==='cancelado'&&!confirm(`¿Cancelar el pedido #${o.id}?`))return pintar();
-  o.estado=estado;PF.save(d);pintar();
-  PF.aviso(`Pedido #${o.id}: ${PF.vis(o).t}`);
-  document.querySelector(`.ticket[data-id="${o.id}"]`)?.focus({preventScroll:true});
+const DICE={nuevo:'volvió a Nuevos',cocina1:'lo prepara Cocinero 1',cocina2:'lo prepara Cocinero 2',listo:'listo para entregar',cancelado:'cancelado'};
+function mover(id,estado,deshacer){
+  d=PF.load(); // lo último guardado: puede haber otra pantalla abierta
+  const o=d.find(x=>x.id===+id);if(!o||o.estado===estado)return pintar();
+  if(estado==='cancelado'&&!deshacer&&!confirm(`¿Cancelar el pedido #${o.id} de ${o.cliente}?`))return;
+  const antes=o.estado,quien=o.cocinero;
+  o.estado=estado;
+  if(estado==='cocina1')o.cocinero=1;else if(estado==='cocina2')o.cocinero=2;else if(estado==='nuevo')delete o.cocinero;
+  if(deshacer&&deshacer.quien)o.cocinero=deshacer.quien;
+  PF.save(d);pintar();
+  document.querySelector(`.ticket[data-id="${o.id}"] button`)?.focus({preventScroll:true});
+  if(deshacer)PF.aviso(`#${o.id} ${DICE[estado]}`);
+  else PF.aviso(`#${o.id} ${DICE[estado]}`,()=>mover(id,antes,{quien}));
 }
-
-/* ---- Arrastrar (pointer events: sirve para mouse, dedo y lápiz) ---- */
-let arr=null; // {el, id, x0, y0, dx, dy, fantasma, activo}
-const zonaCancelar=document.getElementById('cancelar');
-document.addEventListener('pointerdown',e=>{
-  const el=e.target.closest('.ticket');if(!el||e.button>0)return;
-  const r=el.getBoundingClientRect();
-  const tactil=e.pointerType!=='mouse';
-  arr={el,id:el.dataset.id,x0:e.clientX,y0:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,w:r.width,activo:false,pid:e.pointerId,tactil,listo:!tactil};
-  if(tactil)arr.t=setTimeout(()=>{if(!arr)return;arr.listo=true;el.classList.add('agarrado');if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}},250);
+document.querySelector('.tablero').addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(b)mover(b.closest('.ticket').dataset.id,b.dataset.a);
 });
-function destino(x,y){
-  const z=document.elementFromPoint(x,y);
-  if(!z)return null;
-  if(z.closest('#cancelar'))return 'cancelado';
-  const c=z.closest('.col');return c?c.dataset.estado:null;
-}
-document.addEventListener('pointermove',e=>{
-  if(!arr||e.pointerId!==arr.pid)return;
-  if(!arr.activo){
-    const mov=Math.hypot(e.clientX-arr.x0,e.clientY-arr.y0);
-    if(!arr.listo){if(mov>8){clearTimeout(arr.t);arr=null}return} // con el dedo, mover antes de tiempo = desplazar la página
-    if(mov<8)return; // un toque no es arrastre
-    arr.activo=true;
-    const f=arr.el.cloneNode(true);f.classList.add('fantasma');f.style.width=arr.w+'px';
-    document.body.appendChild(f);arr.fantasma=f;
-    arr.el.classList.add('levantado');document.body.classList.add('arrastrando');
-    try{arr.el.setPointerCapture(e.pointerId)}catch(_){}
-  }
-  e.preventDefault();
-  arr.fantasma.style.transform=`translate(${e.clientX-arr.dx}px,${e.clientY-arr.dy}px) rotate(-2deg)`;
-  const dest=destino(e.clientX,e.clientY);
-  document.querySelectorAll('.col').forEach(c=>c.classList.toggle('sobre',c.dataset.estado===dest));
-  zonaCancelar.classList.toggle('sobre',dest==='cancelado');
-  /* desplazar la página si se arrastra cerca del borde */
-  if(e.clientY<70)scrollBy(0,-12);else if(e.clientY>innerHeight-70)scrollBy(0,12);
-},{passive:false});
-function soltar(e){
-  if(!arr||e.pointerId!==arr.pid)return;
-  const a=arr;arr=null;clearTimeout(a.t);a.el.classList.remove('agarrado');
-  if(!a.activo)return;
-  const dest=e.type==='pointerup'?destino(e.clientX,e.clientY):null;
-  a.fantasma.remove();a.el.classList.remove('levantado');document.body.classList.remove('arrastrando');
-  document.querySelectorAll('.col.sobre,#cancelar.sobre').forEach(c=>c.classList.remove('sobre'));
-  if(dest)mover(a.id,dest);
-}
-document.addEventListener('pointerup',soltar);
-document.addEventListener('pointercancel',soltar);
-/* evitar que el navegador desplace la página en vez de arrastrar en pantallas táctiles */
-document.addEventListener('touchmove',e=>{if(arr&&arr.activo)e.preventDefault()},{passive:false});
-
-/* ---- Teclado: ← / → mueven el ticket enfocado ---- */
-document.addEventListener('keydown',e=>{
-  const el=e.target.closest&&e.target.closest('.ticket');if(!el)return;
-  const o=d.find(x=>x.id===+el.dataset.id);const i=ORDEN.indexOf(o.estado);
-  if(e.key==='ArrowRight'&&i<ORDEN.length-1){e.preventDefault();mover(o.id,ORDEN[i+1])}
-  if(e.key==='ArrowLeft'&&i>0){e.preventDefault();mover(o.id,ORDEN[i-1])}
-  if(e.key==='Delete'){e.preventDefault();mover(o.id,'cancelado')}
-});
-
 pintar();
 setInterval(()=>{d=PF.load();pintar()},30000);
+window.addEventListener('storage',()=>{d=PF.load();pintar()});
 })();

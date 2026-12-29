@@ -19,10 +19,10 @@
     --cian: #00B9FF;
     --lima: #7CFF6B;
 
-    /* Superficies y texto: mezclas de la paleta */
-    --sup-1: color-mix(in srgb, var(--uva) 14%, var(--noche));
-    --sup-2: color-mix(in srgb, var(--uva) 24%, var(--noche));
-    --sup-3: color-mix(in srgb, var(--uva) 34%, var(--noche));
+    /* Superficies y texto: noche con una pizca de crema, neutras para que manden los colores de estado */
+    --sup-1: color-mix(in srgb, var(--crema) 6%, var(--noche));
+    --sup-2: color-mix(in srgb, var(--crema) 11%, var(--noche));
+    --sup-3: color-mix(in srgb, var(--crema) 18%, var(--noche));
     --linea: rgb(255 241 220 / 0.14);
     --linea-fuerte: rgb(255 241 220 / 0.32);
     --texto: var(--crema);
@@ -54,8 +54,8 @@
     --rebote: cubic-bezier(0.34, 1.56, 0.64, 1);
     /* Degradado de lo que se toca, igual que en la tienda */
     --mango-deg: linear-gradient(180deg, #FFCB47, #FF9D1E);
-    /* Tarima: los tonos de uva del Top 5 */
-    --uva-1: #6A14C2; --uva-2: #57109F; --uva-3: #440D7E;
+    /* Uva: solo en la entrada */
+    --uva-1: #6A14C2; --uva-3: #440D7E;
   }
 }
 

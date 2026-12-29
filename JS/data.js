@@ -5,19 +5,18 @@
 const KEY='palfilo-admin',MIN=60000;
 /* Estados del pedido (los mismos colores en todo el panel; ver --e-* en panel.css):
    nuevo -> en preparación (cocinero 1 o 2) -> listo -> entregado, o cancelado en cualquier momento.
-   (Cocina trabaja con dos columnas: Nuevos y Listos.)
    Un pedido "listo" se muestra como "En reparto" si es a domicilio y "Para llevar" si se recoge. */
 const ESTADOS={
-  nuevo:{t:'Nuevo',c:'#00B9FF'},
-  cocina1:{t:'En cocina',c:'#FFF1DC'},
-  cocina2:{t:'En cocina',c:'#FFF1DC'},
-  listo:{t:'Listo',c:'#FFB700'},
+  nuevo:{t:'Nuevo',c:'#FFF1DC'},
+  cocina1:{t:'Cocinero 1',c:'#00B9FF'},
+  cocina2:{t:'Cocinero 2',c:'#FFB700'},
+  listo:{t:'Listo',c:'#7CFF6B'},
   entregado:{t:'Entregado',c:'#7CFF6B'},
   cancelado:{t:'Cancelado',c:'#FF2440'}
 };
 /* Estado visible: clave de color + texto */
 function vis(o){
-  if(o.estado==='listo')return o.tipo==='llevar'?{k:'llevar',t:'Para llevar',c:'#FFF1DC'}:{k:'reparto',t:'En reparto',c:'#FFB700'};
+  if(o.estado==='listo')return o.tipo==='llevar'?{k:'llevar',t:'Para llevar',c:'#7CFF6B'}:{k:'reparto',t:'En reparto',c:'#7CFF6B'};
   const e=ESTADOS[o.estado]||ESTADOS.nuevo;return {k:o.estado in ESTADOS?o.estado:'nuevo',t:e.t,c:e.c};
 }
 const pastilla=o=>{const v=vis(o);return `<span class="estado e-${v.k}">${v.t}</span>`};
@@ -63,7 +62,12 @@ const minutos=t=>Math.round((Date.now()-t)/MIN);
 
 /* Reloj del header + aviso */
 function reloj(){const el=document.getElementById('reloj');if(!el)return;const f=()=>el.textContent=new Date().toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'});f();setInterval(f,15000)}
-function aviso(txt){const t=document.getElementById('toast');if(!t)return;t.textContent=txt;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1800)}
+function aviso(txt,deshacer){ // con deshacer (función) sale un botón y el aviso dura más
+  const t=document.getElementById('toast');if(!t)return;
+  t.textContent=txt;t.classList.toggle('con',!!deshacer);
+  if(deshacer){const b=document.createElement('button');b.type='button';b.textContent='Deshacer';b.onclick=()=>{t.classList.remove('on');deshacer()};t.append(b)}
+  t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),deshacer?7000:1800);
+}
 
 window.PF={ESTADOS,vis,pastilla,MEDIOS,load,save,reset(){const d=seed();save(d);return d},fmt,hace,minutos,aviso,pendientes};
 /* Cuántos pedidos esperan, al lado de Cocina y de Entregas en el menú */

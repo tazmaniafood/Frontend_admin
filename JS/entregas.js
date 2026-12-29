@@ -105,6 +105,7 @@ async function enviar(){
   const {el,o}=actual;dlg.classList.add('enviando');msg.textContent='Enviando foto…';
   const ok=await subir(o.id,blob);
   o.estado='entregado';o.entregado=Date.now();
+  o.pagado=true; // si era en efectivo, se cobró al entregar
   o.miniatura=await miniatura(blob); // pequeña, para verla en "Todos los pedidos"
   if(ok){delete o.foto;delete o.fotoPendiente;o.fotoEnviada=true}
   else{o.foto=await aTexto(blob);o.fotoPendiente=true}
