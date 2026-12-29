@@ -1,5 +1,5 @@
 /* Sesión del panel admin: un solo usuario (admin) que ve todo el panel:
-   Estadísticas, Cocina, Entregas, Todos los pedidos y Menú.
+   Estadísticas, Cocina, Entregas y Todos los pedidos.
    PROVISIONAL: usuario y contraseña fijos en el navegador, solo para pruebas.
    No es seguridad real (cualquiera puede leer este archivo). Cuando exista el
    backend, login() debe llamar a la API y la sesión debe validarse en el servidor.
@@ -7,7 +7,7 @@
 (()=>{
 const KEY='palfilo-admin-sesion';
 const USUARIOS={
-  admin:{clave:'Admin2026*', rol:'ADMIN', inicio:'estadisticas.html', paginas:['estadisticas.html','cocina.html','entregas.html','todos-pedidos.html']}
+  admin:{clave:'Admin2026*', rol:'Admin', inicio:'estadisticas.html', paginas:['estadisticas.html','cocina.html','entregas.html','todos-pedidos.html']}
 };
 const TODAS=['estadisticas.html','cocina.html','entregas.html','todos-pedidos.html'];
 const get=()=>{try{return JSON.parse(sessionStorage.getItem(KEY))}catch(e){return null}};
@@ -41,15 +41,15 @@ if(enPages){
   const solo=u.paginas.length<2?'.carpa .menu{display:none!important}':'';
   if(css||solo)document.write(`<style>${css?css+'{display:none!important}':''}${solo}</style>`);
   document.addEventListener('DOMContentLoaded',()=>{
-    const top=document.querySelector('.carpa'),brand=document.querySelector('.carpa .sello');
-    if(!top||!brand)return;
+    const top=document.querySelector('.carpa'),lado=document.querySelector('.carpa .lado'),brand=document.querySelector('.cuenta-btn');
+    if(!top||!lado||!brand)return;
     /* Con una sola sección (repartidor) no hace falta el menú de secciones */
     if(u.paginas.length<2)top.classList.add('solo');
-    /* El logo abre un menú con el usuario y el botón Salir */
+    /* El botón Cuenta abre un menú con el usuario y el botón Salir */
     const m=document.createElement('div');
     m.className='cuenta-menu';m.id='cuenta-menu';m.setAttribute('role','menu');
     m.innerHTML=`<span class="rol">Conectado como <b>${u.rol}</b></span><button class="salir btn btn--primario btn--chico" type="button" role="menuitem">Salir</button>`;
-    top.appendChild(m);brand.setAttribute('aria-controls','cuenta-menu');
+    lado.appendChild(m);brand.setAttribute('aria-controls','cuenta-menu');
     const abrir=on=>{m.classList.toggle('on',on);brand.setAttribute('aria-expanded',on);if(on)m.querySelector('.salir').focus()};
     brand.addEventListener('click',e=>{e.preventDefault();abrir(!m.classList.contains('on'))});
     m.querySelector('.salir').addEventListener('click',AUTH.salir);

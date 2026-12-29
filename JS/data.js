@@ -2,15 +2,15 @@
    Por ahora son PEDIDOS DE PRUEBA guardados en el navegador (localStorage 'palfilo-admin').
    Cuando exista el backend, solo hay que cambiar load()/save() por llamadas a la API. */
 (()=>{
-const KEY='palfilo-admin',KEY_VIEJA='taz-admin',MIN=60000;
+const KEY='palfilo-admin',MIN=60000;
 /* Estados del pedido (los mismos colores en todo el panel; ver --e-* en panel.css):
    nuevo -> en preparación (cocinero 1 o 2) -> listo -> entregado, o cancelado en cualquier momento.
    (Cocina trabaja con dos columnas: Nuevos y Listos.)
    Un pedido "listo" se muestra como "En reparto" si es a domicilio y "Para llevar" si se recoge. */
 const ESTADOS={
   nuevo:{t:'Nuevo',c:'#00B9FF'},
-  cocina1:{t:'Cocinero 1',c:'#FFF1DC'},
-  cocina2:{t:'Cocinero 2',c:'#FFF1DC'},
+  cocina1:{t:'En cocina',c:'#FFF1DC'},
+  cocina2:{t:'En cocina',c:'#FFF1DC'},
   listo:{t:'Listo',c:'#FFB700'},
   entregado:{t:'Entregado',c:'#7CFF6B'},
   cancelado:{t:'Cancelado',c:'#FF2440'}
@@ -35,7 +35,7 @@ function seed(){
   const o=(id,min,estado,cliente,tel,dir,items,total,rep)=>({id,creado:now-min*MIN,estado,tipo:LLEVAR.includes(id)?'llevar':'domicilio',medio:pago(id)[0],pagado:pago(id)[1],cliente,tel,dir,items,total,repartidor:rep||''});
   return [
     o(1041,2,'nuevo','Laura M.','+1 408 555 0141','1180 Lincoln Ave, San Jose',[{q:1,n:'Pizza Hawaiana',d:'Familiar · Borde de bocadillo'},{q:2,n:'Coca-Cola'}],32),
-    o(1040,6,'nuevo','Jorge P.','+1 669 555 0177','455 Park Ave, San Jose',[{q:1,n:'La Rebosá',d:'Extra: Huevo'}],20.5),
+    o(1040,6,'nuevo','Jorge P.','+1 669 555 0177','455 Park Ave, San Jose',[{q:1,n:'La Rebosá',d:'Extra: Tocineta'}],20.5),
     o(1039,11,'cocina1','Ana R.','+1 408 555 0102','77 Race St, San Jose',[{q:1,n:'Pizza a tu gusto',d:'Medium · Pollo, Champiñones, Maíz'},{q:1,n:'Sprite'}],24.5),
     o(1038,17,'cocina2','Miguel S.','+1 650 555 0190','2010 The Alameda, San Jose',[{q:2,n:'La Pa\'l Filo',d:'Extra: Tocineta'},{q:2,n:'Pepsi'}],41),
     o(1037,24,'listo','Valentina C.','+1 408 555 0133','63 N Keeble Ave, San Jose',[{q:1,n:'Pizza La 4K',d:'Personal'}],22),
@@ -47,7 +47,7 @@ function seed(){
   ];
 }
 function load(){
-  try{const d=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(KEY_VIEJA));if(Array.isArray(d)&&d.length){
+  try{const d=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(d)&&d.length){
     /* Estados de versiones anteriores: "En preparación" es En cocina y "En camino" es Listo */
     const MAPA={prep:'nuevo',cocina:'cocina1',camino:'listo'};let cambio=false;d.forEach(o=>{if(MAPA[o.estado]){o.estado=MAPA[o.estado];cambio=true}
       if(!o.tipo){o.tipo=LLEVAR.includes(o.id)?'llevar':'domicilio';cambio=true}
@@ -56,15 +56,22 @@ function load(){
       if(!MEDIOS[o.medio]){o.medio='stripe';cambio=true}});if(cambio)save(d);return d}}catch(e){}
   const d=seed();save(d);return d;
 }
-function save(d){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
+function save(d){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}pendientes()}
 const fmt=n=>'$'+n.toFixed(2);
 const hace=t=>{const m=Math.max(0,Math.round((Date.now()-t)/MIN));return m<1?'ahora':m<60?`hace ${m} min`:`hace ${Math.floor(m/60)} h ${m%60} min`};
 const minutos=t=>Math.round((Date.now()-t)/MIN);
 
 /* Reloj del header + aviso */
-function reloj(){const el=document.getElementById('reloj');if(!el)return;const f=()=>el.textContent=new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'});f();setInterval(f,15000)}
+function reloj(){const el=document.getElementById('reloj');if(!el)return;const f=()=>el.textContent=new Date().toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'});f();setInterval(f,15000)}
 function aviso(txt){const t=document.getElementById('toast');if(!t)return;t.textContent=txt;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1800)}
 
-window.PF={ESTADOS,vis,pastilla,MEDIOS,load,save,reset(){const d=seed();save(d);return d},fmt,hace,minutos,aviso};
-document.addEventListener('DOMContentLoaded',reloj);
+window.PF={ESTADOS,vis,pastilla,MEDIOS,load,save,reset(){const d=seed();save(d);return d},fmt,hace,minutos,aviso,pendientes};
+/* Cuántos pedidos esperan, al lado de Cocina y de Entregas en el menú */
+function pendientes(){
+  const d=load(),coc=d.filter(o=>['nuevo','cocina1','cocina2'].includes(o.estado)),ent=d.filter(o=>o.estado==='listo');
+  const pon=(k,n,tarde)=>{const el=document.querySelector(`[data-hay="${k}"]`);if(!el)return;el.textContent=n||'';el.classList.toggle('tarde',!!tarde)};
+  pon('cocina',coc.length,coc.some(o=>minutos(o.creado)>=15));pon('entregas',ent.length);
+}
+document.addEventListener('DOMContentLoaded',()=>{reloj();pendientes();setInterval(pendientes,15000)});
+window.addEventListener('storage',pendientes);
 })();

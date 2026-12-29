@@ -9,35 +9,38 @@ const fmt0=n=>'$'+Math.round(n).toLocaleString('en-US');
 const num=n=>n.toLocaleString('es-CO'),pct=(a,b)=>Math.round(a/b*100)+'%';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 
-/* ---------- Semana: [pedidos, ingresos] por día (de hace 6 días a hoy) ---------- */
-const SEMANA=[[48,1012],[52,1104],[61,1318],[74,1655],[96,2190],[88,1987],[55,1176]];
+/* ---------- Semana: los últimos 5 días abiertos (miércoles a domingo) ----------
+   [pedidos, ingresos, gastos] por día de la semana (0 = domingo) */
+const POR_DIA={3:[71,1512,1130],4:[78,1690,1210],5:[104,2330,1560],6:[121,2790,1680],0:[100,2120,1400]};
 const ANTERIOR={ingresos:9310,pedidos:441};
 const DIAS=['dom','lun','mar','mié','jue','vie','sáb'],DIAS_L=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
 const hoy=new Date();hoy.setHours(0,0,0,0);
-const fechas=SEMANA.map((_,i)=>{const f=new Date(hoy);f.setDate(hoy.getDate()-(6-i));return f});
-const fCorta=f=>f.toLocaleDateString('es-CO',{day:'numeric',month:'short'}).replace('.','');
-document.getElementById('rango').textContent=`${fCorta(fechas[0])} – ${fCorta(fechas[6])}`;
+const fechas=[];for(const f=new Date(hoy);fechas.length<5;f.setDate(f.getDate()-1))if(POR_DIA[f.getDay()])fechas.unshift(new Date(f));
+const SEMANA=fechas.map(f=>POR_DIA[f.getDay()]);
+const fCorta=f=>f.toLocaleDateString('es-CO',{day:'numeric',month:'long'});
+const mes=f=>f.toLocaleDateString('es-CO',{month:'long'});
+document.getElementById('rango').textContent=`Del ${fechas[0].getDate()}${mes(fechas[0])===mes(fechas[4])?'':' de '+mes(fechas[0])} al ${fCorta(fechas[4])}`;
 const ingresos=SEMANA.reduce((t,d)=>t+d[1],0),pedidos=SEMANA.reduce((t,d)=>t+d[0],0);
 /* [hora, pedidos, ventas] promedio por día */
-const HORAS=[[11,3,52],[12,6,118],[13,8,161],[14,5,96],[15,3,61],[16,4,79],[17,7,142],[18,10,214],[19,12,251],[20,9,193],[21,5,104],[22,2,40]];
+const HORAS=[[18,22,486],[19,26,585],[20,23,512],[21,15,331],[22,9,174]];
 const hora=h=>(h%12||12)+(h<12?' am':' pm');
 
 /* ---------- Lo más vendido (unidades en la semana) ---------- */
-const PIZZAS=[['Hawaiana',64],['Pepperoni',52],['La 4K',37],['Pizza a tu gusto',33],['Camarones',26],['Tropical',22],['Californiana',19],['Legendaria',15],['Ay Dios Mío',12]];
-const OTROS=[['La Rebosá',61],['La Pa\'l Filo',38],['La Mazorcada de la Esquina',36]];
+const PIZZAS=[['Hawaiana',64],['Ay Dios Mío',58],['Pepperoni',41],['La 4K',32],['Pizza a tu gusto',28],['Tropical',20],['Californiana',16],['Legendaria',12],['Camarones',9]];
+const OTROS=[['La Pa\'l Filo',72],['La Rebosá',55],['La Mazorcada de la Esquina',47]];
 const BEBIDAS=[['Coca-Cola',74,21,18],['Pepsi',39,12,9],['Sprite',31,10,6]]; // [marca, lata, 1.5 L, 2 L]
 const TOPPINGS=[['Queso extra',96,'Pizza'],['Tocineta',71,'Salchicosteñas'],['Jalapeño',44,'Salchicosteñas'],['Pepperoni',41,'Pizza'],['Champiñones',38,'Pizza'],
   ['Maíz',35,'Mazorcada'],['Pollo desmechado',33,'Salchicosteñas'],['Jamón',31,'Pizza'],['Chorizo',27,'Salchicosteñas'],['Piña',25,'Pizza'],
   ['Carne desmechada',22,'Mazorcada'],['Cebolla',21,'Salchicosteñas'],['Camarones',18,'Pizza'],['Carne molida',16,'Salchicosteñas'],['Pimentón',14,'Pizza'],
   ['Tomate',12,'Salchicosteñas'],['Durazno',8,'Pizza'],['Cereza',6,'Pizza']];
-const SALSAS=[['Salsa rosada',142,'Salchicosteñas'],['Salsa de tomate',118,'Salchicosteñas'],['Salsa verde',67,'Salchicosteñas']];
-const TAMANOS=[['Familiar',138],['Medium',112],['Personal',71]];
-const BORDES=[['Normal',176],['Queso',89],['Bocadillo',56]];
+const SALSAS=[['Salsa Pa\'l Filo',164,'Salchicosteñas'],['Salsa rosada',142,'Salchicosteñas'],['Salsa de tomate',88,'Salchicosteñas'],['Salsa verde',67,'Mazorcada'],['Salsa BBQ',41,'Pizza'],['Salsa de tocino',29,'Mazorcada'],['Salsa de chile',18,'Salchicosteñas']];
+const TAMANOS=[['Familiar',120],['Medium',98],['Personal',62]];
+const BORDES=[['Normal',154],['Queso',77],['Bocadillo',49]];
 const MEDIOS=[['Stripe',353],['Efectivo',121]];
 const TIPO=[['Domicilio',318],['Para llevar',156]];
 /* Gastos de la semana (ejemplo): por categoría y por día (mismos días que SEMANA) */
 const GASTOS=[['Ingredientes e insumos',3650],['Nómina',1820],['Arriendo',560],['Servicios (luz, gas, agua)',310],['Empaques',240],['Comisiones de Stripe',230],['Domicilios (gasolina)',120],['Publicidad',50]];
-const GASTOS_DIA=[820,860,950,1060,1320,1240,730];
+const GASTOS_DIA=SEMANA.map(d=>d[2]);
 const GASTOS_ANTERIOR=6610;
 const PLATOS=[...PIZZAS.map(([n,q])=>[n.startsWith('Pizza')?n:'Pizza '+n,q]),...OTROS].sort((a,b)=>b[1]-a[1]);
 const suma=a=>a.reduce((t,f)=>t+f[1],0);
@@ -53,18 +56,18 @@ const GOOGLE={nota:4.8,resenas:312,nuevas:14,dist:[[5,251],[4,41],[3,11],[2,4],[
 function estrellas(n){ // 5 estrellas con relleno parcial
   return `<span class="estrellas" role="img" aria-label="${n} de 5 estrellas">${[0,1,2,3,4].map(i=>{
     const f=Math.max(0,Math.min(1,n-i))*100;
-    return `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><defs><linearGradient id="e${i}"><stop offset="${f}%" stop-color="#ffc933"/><stop offset="${f}%" stop-color="#ffffff26"/></linearGradient></defs><path fill="url(#e${i})" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>`}).join('')}</span>`;
+    return `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><defs><linearGradient id="e${i}"><stop offset="${f}%" stop-color="#FFB700"/><stop offset="${f}%" stop-color="#FFF1DC" stop-opacity=".18"/></linearGradient></defs><path fill="url(#e${i})" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>`}).join('')}</span>`;
 }
 const maxG=Math.max(...GOOGLE.dist.map(d=>d[1]));
 document.getElementById('kpis').innerHTML=`
-  <div class="kpi k-ing"><small>Ingresos de la semana</small><b>${fmt(ingresos)}</b><em>${vs(ingresos,ANTERIOR.ingresos)}</em></div>
+  <div class="kpi k-ing"><small>Ingresos de la semana</small><b>${fmt0(ingresos)}</b><em>${vs(ingresos,ANTERIOR.ingresos)}</em></div>
+  <div class="kpi k-ped"><small>Pedidos de la semana</small><b>${num(pedidos)}</b><em>${vs(pedidos,ANTERIOR.pedidos)}</em></div>
   <div class="kpi k-google">
     <div class="g-nota"><small><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.5c2.1-1.9 3.3-4.7 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.4-1 7.2-2.7l-3.5-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.2v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.2a11 11 0 0 0 0 9.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.1-3.1A11 11 0 0 0 2.2 7.1l3.6 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg> Calificación en Google</small>
       <div class="g-fila"><b>${GOOGLE.nota.toFixed(1)}</b>${estrellas(GOOGLE.nota)}</div>
       <em>${num(GOOGLE.resenas)} reseñas · <span class="sube">+${GOOGLE.nuevas}</span> esta semana</em></div>
     <ol class="g-dist" aria-label="Reseñas por estrellas">${GOOGLE.dist.map(([e,c])=>`<li><span>${e}★</span><i><b style="width:${(c/maxG*100).toFixed(1)}%"></b></i><span>${c}</span></li>`).join('')}</ol>
-  </div>
-  <div class="kpi k-ped"><small>Pedidos de la semana</small><b>${num(pedidos)}</b><em>${vs(pedidos,ANTERIOR.pedidos)}</em></div>`;
+  </div>`;
 
 /* ---------- Piezas ---------- */
 function barras(datos,cls){ // una sola serie: [etiqueta, valor, texto del tooltip]
@@ -96,9 +99,9 @@ let vista='ventas',prod='top';
 const VISTAS={
   ventas:()=>`<div class="dos-col graf">
       ${bloque('Ingresos por día',`total ${fmt0(ingresos)}`,barras(SEMANA.map(([p,v],i)=>{const f=fechas[i];return [`${DIAS[f.getDay()]} ${f.getDate()}`,v,`${DIAS_L[f.getDay()]} ${fCorta(f)} · <b>${fmt(v)}</b> · ${p} pedidos`]}),'dias'))}
-      ${bloque('Ventas por hora','promedio diario',barras(HORAS.map(([h,p,v])=>[hora(h).replace(' ',''),v,`${hora(h)} · <b>${fmt(v)}</b> · ${p} pedidos`]),'horas'))}
+      ${bloque('Ventas por hora','promedio por noche',barras(HORAS.map(([h,p,v])=>[hora(h).replace(' ',''),v,`${hora(h)} · <b>${fmt(v)}</b> · ${p} pedidos`]),'horas'))}
     </div>
-    <div class="datos">${dato('Hora pico',hora(HORAS.reduce((m,h)=>h[2]>m[2]?h:m)[0]))}${dato('Plato estrella',PLATOS[0][0])}${dato('Ticket promedio',fmt(ingresos/pedidos))}${dato('Pedidos por día',Math.round(pedidos/7))}</div>`,
+    <div class="datos">${dato('Hora pico',hora(HORAS.reduce((m,h)=>h[2]>m[2]?h:m)[0]))}${dato('Plato estrella',PLATOS[0][0])}${dato('Ticket promedio',fmt(ingresos/pedidos))}${dato('Pedidos por día',Math.round(pedidos/SEMANA.length))}</div>`,
   productos:()=>`<div class="chips sub-tabs" role="tablist" aria-label="Parte del menú">${Object.entries(PROD).map(([k,[t]])=>`<button class="pl${k===prod?' on':''}" type="button" role="tab" aria-selected="${k===prod}" data-prod="${k}">${t}</button>`).join('')}</div>${PROD[prod][1]()}`,
   gastos:()=>{
     const gastos=suma(GASTOS),ganancia=ingresos-gastos,margen=Math.round(ganancia/ingresos*100);

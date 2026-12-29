@@ -9,19 +9,22 @@
    "pendiente de enviar" y se reintenta sola (cada 30 s y al volver la conexión).
    Sin foto no se entrega. Con teclado: enfocar el botón y presionar Enter o Espacio. */
 (()=>{
-const API='/api'; // Nginx manda /api/ al backend (Server-TAZ)
+const API='/api'; // Nginx manda /api/ al backend
 let d=PF.load(),filtro='domicilio';
+const ico=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const PIN=ico('<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/>'),TEL=ico('<path d="M6 3h3l1.5 5-2 1.5a12 12 0 0 0 6 6l1.5-2 5 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/>');
 const tipo=o=>o.tipo||'domicilio';
 
 function tarjeta(o){
-  return `<article class="entrega panel" data-id="${o.id}" style="--c:${PF.vis(o).c}">
-    <div class="cab"><b>#${o.id}</b>${PF.pastilla(o)}<span class="t">${PF.hace(o.creado)}</span><b class="total">${PF.fmt(o.total)}</b></div>
+  return `<article class="entrega panel" data-id="${o.id}">
+    <div class="cab"><b>#${o.id}</b><span class="t">${PF.hace(o.creado)}</span></div>
     <div class="cliente">
       <p class="nom">${o.cliente}</p>
-      ${tipo(o)==='domicilio'&&o.dir?`<p><a href="https://maps.google.com/?q=${encodeURIComponent(o.dir)}" target="_blank" rel="noopener">${o.dir}</a></p>`:''}
-      <p><a href="tel:${o.tel.replace(/\s/g,'')}">${o.tel}</a></p>
+      ${tipo(o)==='domicilio'&&o.dir?`<p><a href="https://maps.google.com/?q=${encodeURIComponent(o.dir)}" target="_blank" rel="noopener">${PIN}${o.dir}</a></p>`:''}
+      <p><a href="tel:${o.tel.replace(/\s/g,'')}">${TEL}${o.tel}</a></p>
     </div>
-    <ul class="items">${o.items.map(i=>`<li><b>${i.q}×</b> ${i.n}</li>`).join('')}</ul>
+    <ul class="items">${o.items.map(i=>`<li><b>${i.q}×</b> ${i.n}${i.d?`<small>${i.d}</small>`:''}</li>`).join('')}</ul>
+    ${o.pagado?`<p class="cobro"><span>Ya está pagado</span><b>${PF.fmt(o.total)}</b></p>`:`<p class="cobro si"><span>Cobrar en efectivo</span><b>${PF.fmt(o.total)}</b></p>`}
     <div class="acc"><div class="desliza" role="button" tabindex="0" aria-label="Desliza para entregar el pedido #${o.id}. Se abrirá la cámara para la foto de entrega">
       <span class="relleno" aria-hidden="true"></span>
       <span class="txt" aria-hidden="true">Desliza para entregar</span>
@@ -47,7 +50,7 @@ function volver(el){
   el.classList.remove('hecho','foto');el.style.setProperty('--x','0px');el.style.setProperty('--p',0);
   el.querySelector('.txt').textContent='Desliza para entregar';el.querySelector('.perilla').textContent='➜';
 }
-function guardar(){try{localStorage.setItem('palfilo-admin',JSON.stringify(d));return true}catch(e){return false}}
+function guardar(){try{localStorage.setItem('palfilo-admin',JSON.stringify(d));PF.pendientes();return true}catch(e){return false}}
 
 /* =================== Cámara en el navegador =================== */
 const dlg=document.getElementById('camara'),video=document.getElementById('cam-video'),
