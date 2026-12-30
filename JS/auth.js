@@ -1,15 +1,14 @@
-/* Sesión del panel admin: un solo usuario (admin) que ve todo el panel:
-   Estadísticas, Cocina, Entregas y Todos los pedidos.
-   PROVISIONAL: usuario y contraseña fijos en el navegador, solo para pruebas.
-   No es seguridad real (cualquiera puede leer este archivo). Cuando exista el
-   backend, login() debe llamar a la API y la sesión debe validarse en el servidor.
-   Para volver a tener varios perfiles, basta con agregar usuarios aquí con sus páginas. */
+/* Sesión del panel: un solo usuario (admin) que ve todo.
+   - En el servidor la contraseña se revisa allá (POST /api/entrar) y la sesión vive en una
+     cookie que esta página no puede leer. Aquí solo se recuerda que ya se entró, para no
+     mostrar el panel vacío; si la sesión venció, el servidor responde 401 y se vuelve a pedir.
+   - En GitHub Pages no hay servidor: el panel abre como MUESTRA, con pedidos inventados. */
 (()=>{
 const KEY='palfilo-admin-sesion';
-const USUARIOS={
-  admin:{clave:'Admin2026*', rol:'Admin', inicio:'estadisticas.html', paginas:['estadisticas.html','cocina.html','entregas.html','todos-pedidos.html']}
-};
-const TODAS=['estadisticas.html','cocina.html','entregas.html','todos-pedidos.html'];
+const MUESTRA=/\.github\.io$/.test(location.hostname);
+const ADMIN={rol:MUESTRA?'Muestra':'Admin',inicio:MUESTRA?'estadisticas.html':'cocina.html',paginas:['estadisticas.html','cocina.html','entregas.html','todos-pedidos.html','mensajes.html']};
+const USUARIOS={admin:ADMIN};
+const TODAS=ADMIN.paginas;
 const get=()=>{try{return JSON.parse(sessionStorage.getItem(KEY))}catch(e){return null}};
 const set=v=>{try{v?sessionStorage.setItem(KEY,JSON.stringify(v)):sessionStorage.removeItem(KEY)}catch(e){}};
 const enPages=/\/Pages\//i.test(location.pathname);
@@ -20,12 +19,19 @@ const AUTH={
   /* Usuario de la sesión actual, o null */
   usuario(){const s=get();return s&&USUARIOS[s.u]?Object.assign({u:s.u},USUARIOS[s.u]):null},
   activa:()=>!!AUTH.usuario(),
-  login(u,c){
-    const k=String(u).trim().toLowerCase();
-    if(USUARIOS[k]&&USUARIOS[k].clave===c){set({u:k,t:Date.now()});return true}
-    return false;
+  muestra:MUESTRA,
+  /* '' si entró; si no, qué decirle a la persona */
+  async login(u,c){
+    if(MUESTRA){set({u:'admin',t:Date.now()});return ''}
+    try{
+      const r=await fetch('/api/entrar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({usuario:u,clave:c})});
+      if(r.ok){set({u:'admin',t:Date.now()});return ''}
+      return r.status===401?'Usuario o contraseña incorrectos.':r.status===429?'Demasiados intentos. Espera unos minutos.':'El servidor no responde. Intenta otra vez.';
+    }catch(e){return 'No hay conexión con el servidor.'}
   },
-  salir(){set(null);location.replace(raiz+'index.html')},
+  /* la sesión venció: pedir la contraseña otra vez */
+  vencio(){set(null);location.replace(raiz+'index.html')},
+  async salir(){if(!MUESTRA)try{await fetch('/api/salir',{method:'POST'})}catch(e){}set(null);location.replace(raiz+'index.html')},
   /* Página de inicio del usuario, relativa a Pages/ */
   inicio:()=>{const u=AUTH.usuario();return u?u.inicio:'estadisticas.html'}
 };

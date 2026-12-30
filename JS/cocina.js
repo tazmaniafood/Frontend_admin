@@ -16,6 +16,7 @@ function ticket(o){
   return `<article class="ticket${tarde?' tarde':''}" data-id="${o.id}">
     <header><b>#${o.id}</b><span class="t">${PF.hace(o.creado)}</span><span class="para">${o.tipo==='llevar'?'Para llevar':'A domicilio'} · ${esc(o.cliente)}</span></header>
     <ul>${o.items.map(i=>`<li><b>${esc(i.q)}×</b> ${esc(i.n)}${i.d?`<small>${esc(i.d)}</small>`:''}</li>`).join('')}</ul>
+    ${o.nota?`<p class="ojo"><b>Ojo:</b> ${esc(o.nota)}</p>`:''}
     ${acciones(o)}
   </article>`;
 }
@@ -46,5 +47,5 @@ document.querySelector('.tablero').addEventListener('click',e=>{
 });
 pintar();
 setInterval(()=>{d=PF.load();pintar()},30000);
-window.addEventListener('storage',()=>{d=PF.load();pintar()});
+['storage','pf-pedidos'].forEach(e=>window.addEventListener(e,()=>{d=PF.load();pintar()}));
 })();

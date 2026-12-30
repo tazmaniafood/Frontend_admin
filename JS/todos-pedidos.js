@@ -22,17 +22,17 @@ function evidencia(o){
 const PASO={nuevo:1,cocina1:2,cocina2:2,listo:3,entregado:4};
 function ruta(o){
   const v=PF.vis(o),p=PASO[o.estado]||0,sin=o.estado==='cancelado';
-  const nota=sin?'':o.estado==='nuevo'?'Falta que lo acepten':p===2?'Lo está preparando':p===3?(o.tipo==='llevar'?'Lo recogen en el local':'Va para donde el cliente'):o.entregado?new Date(o.entregado).toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'}):'';
+  const nota=sin?'':o.estado==='nuevo'?'Falta que lo acepten':p===2?'Lo está preparando':p===3?(o.tipo==='llevar'?'Pasan a recogerlo':'Va para donde el cliente'):o.entregado?new Date(o.entregado).toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'}):'';
   return `<div class="ruta" style="--c:${v.c}"><b>${v.t}</b>${sin?'':`<span class="pasos" role="img" aria-label="Paso ${p} de 4">${[1,2,3,4].map(i=>`<i${i<=p?' class="ya"':''}></i>`).join('')}</span>`}${nota?`<small>${nota}</small>`:''}</div>`;
 }
 function fila(o){
   const dom=o.tipo!=='llevar',vivo=PASO[o.estado]<4;
   return `<li class="ped${o.estado==='cancelado'?' no':''}">
     <div class="ped__id"><b>#${esc(o.id)}</b><small>${PF.hace(o.creado)}</small></div>
-    <div class="ped__cli"><b>${esc(o.cliente)}</b><a href="tel:${esc(String(o.tel).replace(/\s/g,''))}">${esc(o.tel)}</a>${dom&&o.dir?`<a href="https://maps.google.com/?q=${encodeURIComponent(o.dir)}" target="_blank" rel="noopener">${esc(o.dir)}</a>`:'<span>Lo recoge en el local</span>'}</div>
-    <ul class="ped__ord">${o.items.map(i=>`<li><b>${esc(i.q)}×</b> <span>${esc(i.n)}${i.d?`<small>${esc(i.d)}</small>`:''}</span></li>`).join('')}</ul>
+    <div class="ped__cli"><b>${esc(o.cliente)}</b><a href="tel:${esc(String(o.tel).replace(/\s/g,''))}">${esc(o.tel)}</a>${dom&&o.dir?`<a href="https://maps.google.com/?q=${encodeURIComponent(o.dir)}" target="_blank" rel="noopener">${esc(o.dir)}</a>`:dom?'<span>Sin dirección</span>':'<span>Lo recoge</span>'}</div>
+    <ul class="ped__ord">${o.items.map(i=>`<li><b>${esc(i.q)}×</b> <span>${esc(i.n)}${i.d?`<small>${esc(i.d)}</small>`:''}</span></li>`).join('')}${o.nota?`<li class="ojo"><b>Ojo:</b> ${esc(o.nota)}</li>`:''}</ul>
     ${ruta(o)}
-    <div class="ped__plata"><b>${PF.fmt(o.total)}</b><small${!o.pagado&&vivo?' class="falta-pago"':''}>${o.pagado?'Pagado':'Sin pagar'} · ${esc(MEDIO[o.medio]||o.medio||'—')}</small></div>
+    <div class="ped__plata"><b>${PF.fmt(o.total)}</b><small${!o.pagado&&vivo?' class="falta-pago"':''}>${o.pagado?'Pagado':'Sin pagar'} · ${esc(MEDIO[o.medio]||o.medio||'—')}</small>${!o.pagado&&vivo&&o.medio==='stripe'?`<button class="ya-pago" type="button" data-pago="${o.id}">Ya pagó</button>`:''}</div>
     <div class="ped__foto">${evidencia(o)}</div>
   </li>`;
 }
@@ -66,9 +66,12 @@ vis.addEventListener('click',e=>{if(e.target===vis||e.target.closest('[data-cerr
 document.addEventListener('click',e=>{
   const f=e.target.closest('.f');
   if(f){filtro=f.dataset.f;document.querySelectorAll('.f').forEach(b=>{const on=b===f;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});return pintar()}
+  const y=e.target.closest('[data-pago]');
+  if(y){const o=d.find(x=>x.id===+y.dataset.pago);if(o){o.pagado=true;PF.save(d);pintar();PF.aviso(`#${o.id} quedó como pagado`,()=>{o.pagado=false;PF.save(d);pintar()})}return}
   const v=e.target.closest('[data-ver]');if(v)ver(v.dataset.ver);
 });
 document.getElementById('buscar').addEventListener('input',e=>{texto=e.target.value;pintar()});
 pintar();
+window.addEventListener('pf-pedidos',()=>{if(!vis.open){d=PF.load();pintar()}});
 setInterval(()=>{if(!vis.open){d=PF.load();pintar()}},30000);
 })();
