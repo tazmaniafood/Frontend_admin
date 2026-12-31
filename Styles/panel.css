@@ -569,3 +569,9 @@ body:has(.tablero) main { width: calc(100% - 2 * clamp(16px, 2.4vw, 40px)); max-
 .carta__de { display: flex; justify-content: space-between; gap: 1rem; color: var(--mango); } .carta__de small { color: var(--texto-2); font-weight: 700; }
 .carta__quien a { color: var(--crema); font-weight: 800; } .carta__acc { display: flex; align-items: center; gap: 1rem; margin-top: 0.4rem; } .carta .b-cancela { width: auto; margin: 0; color: var(--texto-2); }
 .login form.muestra label { display: none; }
+
+/* App instalada */
+.retomando .login { visibility: hidden; } /* mientras se mira si la sesión sigue viva */
+.instalar { width: 100%; min-height: 48px; border: 2px solid var(--mango); border-radius: var(--r-2); background: none; color: var(--mango); font: 400 1.05rem/1 var(--f-letrero); cursor: pointer; } .instalar:hover { background: var(--mango); color: var(--noche); } .instalar:focus-visible { outline: 3px solid var(--crema); outline-offset: 3px; }
+.login .instalar { margin-top: var(--e-4); }
+.instalar-como { color: var(--texto-2); font-weight: 700; font-size: 1rem; line-height: 1.4; } .login .instalar-como { margin-top: var(--e-4); text-align: center; }

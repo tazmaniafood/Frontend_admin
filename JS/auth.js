@@ -13,6 +13,11 @@ const get=()=>{try{return JSON.parse(sessionStorage.getItem(KEY))}catch(e){retur
 const set=v=>{try{v?sessionStorage.setItem(KEY,JSON.stringify(v)):sessionStorage.removeItem(KEY)}catch(e){}};
 const enPages=/\/Pages\//i.test(location.pathname);
 const raiz=enPages?'../':'';
+/* hasta cuándo dura la sesión en este aparato: al reabrir la app sin internet deja ver la última copia */
+const DENTRO='palfilo-admin-dentro',HORAS=12;
+const dentro=v=>{try{v?localStorage.setItem(DENTRO,Date.now()+HORAS*36e5):localStorage.removeItem(DENTRO)}catch(e){}};
+/* al salir no se quedan nombres ni direcciones de clientes en el celular (las fotos por enviar sí) */
+const olvidar=()=>{dentro(false);try{localStorage.removeItem('palfilo-admin-vivo')}catch(e){}navigator.clearAppBadge?.().catch(()=>{})};
 const pagina=(location.pathname.split('/').pop()||'').toLowerCase();
 
 const AUTH={
@@ -25,13 +30,23 @@ const AUTH={
     if(MUESTRA){set({u:'admin',t:Date.now()});return ''}
     try{
       const r=await fetch('/api/entrar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({usuario:u,clave:c})});
-      if(r.ok){set({u:'admin',t:Date.now()});return ''}
+      if(r.ok){set({u:'admin',t:Date.now()});dentro(true);return ''}
       return r.status===401?'Usuario o contraseña incorrectos.':r.status===429?'Demasiados intentos. Espera unos minutos.':'El servidor no responde. Intenta otra vez.';
     }catch(e){return 'No hay conexión con el servidor.'}
   },
+  /* al abrir la app: si la sesión del servidor sigue viva, entra sin pedir la contraseña */
+  async retomar(){
+    if(MUESTRA)return false;
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),5000);
+    try{const r=await fetch('/api/sesion',{signal:c.signal});if(r.ok){set({u:'admin',t:Date.now()});return true}if(r.status===401)olvidar();return false}
+    catch(e){let h=0;try{h=+localStorage.getItem(DENTRO)||0}catch(x){}if(h<Date.now())return false;set({u:'admin',t:Date.now()});return true}
+    finally{clearTimeout(t)}
+  },
+  /* a qué página iba (los accesos directos de la app entran por ahí) */
+  destino(){const p=new URLSearchParams(location.search).get('ir');return TODAS.includes(p)?p:''},
   /* la sesión venció: pedir la contraseña otra vez */
-  vencio(){set(null);location.replace(raiz+'index.html')},
-  async salir(){if(!MUESTRA)try{await fetch('/api/salir',{method:'POST'})}catch(e){}set(null);location.replace(raiz+'index.html')},
+  vencio(){set(null);olvidar();location.replace(raiz+'index.html'+(TODAS.includes(pagina)?'?ir='+pagina:''))},
+  async salir(){if(!MUESTRA)try{await fetch('/api/salir',{method:'POST'})}catch(e){}set(null);olvidar();location.replace(raiz+'index.html')},
   /* Página de inicio del usuario, relativa a Pages/ */
   inicio:()=>{const u=AUTH.usuario();return u?u.inicio:'estadisticas.html'}
 };
@@ -40,7 +55,7 @@ window.PF_AUTH=AUTH;
 if(enPages){
   const u=AUTH.usuario();
   /* Sin sesión: al inicio de sesión. Página que no le toca: a su inicio. */
-  if(!u){location.replace('../index.html');return}
+  if(!u){location.replace('../index.html'+(TODAS.includes(pagina)?'?ir='+pagina:''));return}
   if(TODAS.includes(pagina)&&!u.paginas.includes(pagina)){location.replace(u.inicio);return}
   /* Esconder del menú las secciones que este usuario no ve (antes de pintar) */
   const css=TODAS.filter(p=>!u.paginas.includes(p)).map(p=>`.carpa .menu a[href="${p}"]`).join(',');
