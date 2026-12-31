@@ -104,30 +104,22 @@ main { width: min(100% - 2 * clamp(var(--e-4), 2.4vw, 40px), 1480px); margin-inl
 /* =====================================================================
    Inicio de sesión
    ===================================================================== */
-.login-main { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); width: 100%; max-width: none; min-height: 100dvh; padding: 0; margin: 0; }
-.login-marca { display: grid; place-items: center; padding: var(--e-6); background: linear-gradient(160deg, var(--uva-1), var(--uva-3)); }
-.login-marca img { width: min(520px, 78%); }
-.login { align-self: center; justify-self: center; width: min(400px, 100% - 2 * var(--e-5)); padding-block: var(--e-6); }
-.login h1 { font-size: clamp(2rem, 1.5rem + 1.6vw, 2.9rem); }
-.login .sub { margin-top: var(--e-2); color: var(--texto-2); font-size: var(--t-1); font-weight: 600; }
-.login form { display: grid; gap: var(--e-4); margin-top: var(--e-6); }
-.login label { display: grid; gap: 0.4rem; font-weight: 800; font-size: 0.95rem; }
-.login input { width: 100%; min-height: 54px; color: var(--crema); background: var(--sup-1); border: 1.5px solid var(--linea-fuerte); border-radius: 10px; padding: 0 0.9rem; font-weight: 700; font-size: 1rem; }
-.login input:focus-visible { outline: none; border-color: var(--mango); box-shadow: 0 0 0 3px rgb(255 183 0 / 0.25); }
+/* sobrio: un solo color de fondo, el sello pequeño y el formulario. Sin adornos ni movimiento. */
+.login-main { display: grid; place-items: center; width: 100%; max-width: none; min-height: 100dvh; margin: 0; padding: calc(1.5rem + env(safe-area-inset-top, 0px)) 1.25rem calc(1.5rem + env(safe-area-inset-bottom, 0px)); }
+.login { width: min(360px, 100%); padding-bottom: 6vh; }
+.login__logo { display: block; width: 64px; height: 64px; margin-bottom: 1.6rem; }
+.login h1 { font: 800 1.65rem/1.2 var(--f-texto); letter-spacing: -0.01em; }
+.login .sub { margin-top: 0.35rem; color: var(--texto-2); font-size: 1rem; font-weight: 600; }
+.login form { display: grid; gap: 1.1rem; margin-top: 1.8rem; }
+.login label { display: grid; gap: 0.4rem; font-weight: 700; font-size: 0.95rem; }
+.login input { width: 100%; min-height: 50px; color: var(--crema); background: var(--sup-1); border: 1px solid var(--linea-fuerte); border-radius: 8px; padding: 0 0.9rem; font-weight: 600; font-size: 1rem; }
+.login input:focus-visible { outline: none; border-color: var(--crema); box-shadow: 0 0 0 1px var(--crema); }
+.login input:autofill { -webkit-text-fill-color: var(--crema); box-shadow: 0 0 0 60px var(--sup-1) inset; }
 .login .clave { position: relative; display: block; }
 .login .clave input { padding-right: 5.4rem; }
-.login .ver { position: absolute; right: 0.4rem; top: 50%; translate: 0 -50%; min-height: 42px; padding: 0 0.7rem; text-decoration: none; color: var(--mango); }
-.login .btn { width: 100%; min-height: 54px; margin-top: var(--e-2); font-size: 1.1rem; }
-.login .err { padding: 0.7rem 0.9rem; border-radius: 10px; background: rgb(255 36 64 / 0.16); color: var(--crema); }
-/* la misma pollera de los botones de la tienda */
-.login .btn { position: relative; isolation: isolate; background: var(--mango); border-radius: 14px 14px 3px 3px; margin-bottom: 21px; }
-.login .btn::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: calc(100% - 1px); height: 21px; background: var(--ola-t) 0 0 / 24px 44%, var(--ola-c) 0 0 / 32px 74%, var(--ola-l) 0 0 / 21px 100%; background-repeat: round no-repeat; transform-origin: 50% 0; animation: pollera 2.6s ease-in-out infinite; pointer-events: none; }
-@keyframes pollera { 0%, 100% { transform: skewX(-5deg); } 50% { transform: skewX(5deg); } }
-@media (max-width: 820px) {
-  .login-main { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-  .login-marca { padding: calc(var(--e-6) + env(safe-area-inset-top, 0px)) var(--e-5) var(--e-6); } .login-marca img { width: min(230px, 60vw); }
-  .login { align-self: start; }
-}
+.login .ver { position: absolute; right: 0.3rem; top: 50%; translate: 0 -50%; min-height: 44px; padding: 0 0.7rem; text-decoration: none; color: var(--texto-2); font-weight: 700; font-size: 0.95rem; } .login .ver:hover { color: var(--crema); }
+.login .btn { width: 100%; min-height: 50px; margin-top: 0.3rem; border-radius: 8px; background: var(--mango); font: 800 1.05rem/1 var(--f-texto); letter-spacing: 0; text-transform: none; }
+.login .err { padding: 0.7rem 0.9rem; border-radius: 8px; background: rgb(255 36 64 / 0.16); color: var(--crema); }
 
 /* =====================================================================
    Cocina: cada pedido se acepta y se avanza con botones
