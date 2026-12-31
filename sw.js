@@ -2,7 +2,7 @@
    - /api/ NUNCA se guarda aquí: pedidos, mensajes y sesión siempre van al servidor.
    - Las páginas se piden primero a internet; la copia guardada solo sale si no hay conexión.
    - Lo que lleva ?v=NN no cambia, así que sale de la copia. Al publicar se sube V junto con los ?v=. */
-const V = '65', CACHE = 'palfilo-panel-' + V, LETRAS = 'palfilo-letras';
+const V = '66', CACHE = 'palfilo-panel-' + V, LETRAS = 'palfilo-letras';
 const PAGINAS = ['index.html', 'Pages/admin.html', 'Pages/cocina.html', 'Pages/entregas.html', 'Pages/todos-pedidos.html', 'Pages/mensajes.html', 'Pages/estadisticas.html'];
 const PIEZAS = ['Styles/palfilo.css', 'Styles/panel.css', 'JS/app.js', 'JS/auth.js', 'JS/login.js', 'JS/data.js', 'JS/cocina.js', 'JS/entregas.js', 'JS/todos-pedidos.js', 'JS/mensajes.js', 'JS/estadisticas.js', 'IMG/Logo-palfilo-sello.png', 'IMG/Marca/logo-principal.png', 'IMG/Marca/logo-horizontal.png', 'IMG/favicon.png'];
 

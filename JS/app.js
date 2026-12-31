@@ -26,7 +26,7 @@ const iphone=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==
 let evento=null;
 function boton(){
   if(instalada||(!evento&&!iphone)||document.querySelector('.instalar'))return;
-  const caja=document.querySelector('.cuenta-menu')||document.querySelector('.login');if(!caja)return;
+  const caja=document.querySelector('.cuenta-menu');if(!caja)return; /* solo adentro del panel, no en la entrada */
   const b=document.createElement('button');b.type='button';b.className='instalar';b.textContent='Instalar la app';
   b.onclick=async()=>{
     if(evento){const e=evento;evento=null;b.remove();e.prompt();await e.userChoice.catch(()=>{});return}

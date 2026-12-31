@@ -104,8 +104,17 @@ main { width: min(100% - 2 * clamp(var(--e-4), 2.4vw, 40px), 1480px); margin-inl
 /* =====================================================================
    Inicio de sesión
    ===================================================================== */
-/* sobrio: un solo color de fondo, el sello pequeño y el formulario. Sin adornos ni movimiento. */
-.login-main { display: grid; place-items: center; width: 100%; max-width: none; min-height: 100dvh; margin: 0; padding: calc(1.5rem + env(safe-area-inset-top, 0px)) 1.25rem calc(1.5rem + env(safe-area-inset-bottom, 0px)); }
+/* la entrada: una malla de puntos y dos luces de la marca que pasan despacio por detrás. La luz se ve
+   solo a través de los puntos (la máscara está quieta; lo único que se mueve es transform). */
+.login-main { position: relative; isolation: isolate; overflow: hidden; display: grid; place-items: center; width: 100%; max-width: none; min-height: 100dvh; margin: 0; padding: calc(1.5rem + env(safe-area-inset-top, 0px)) 1.25rem calc(1.5rem + env(safe-area-inset-bottom, 0px)); }
+.puntos { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: rgb(255 241 220 / 0.13); -webkit-mask: radial-gradient(circle, #000 2.2px, transparent 2.9px) 0 0 / 26px 26px; mask: radial-gradient(circle, #000 2.2px, transparent 2.9px) 0 0 / 26px 26px; }
+.puntos i { position: absolute; width: 90vmax; height: 90vmax; border-radius: 50%; will-change: transform; }
+.puntos i:nth-child(1) { left: -35vmax; top: -40vmax; background: radial-gradient(closest-side, #FFB700, rgb(255 183 0 / 0.5) 38%, transparent); animation: luz-a 19s ease-in-out infinite alternate; }
+.puntos i:nth-child(2) { right: -35vmax; bottom: -45vmax; background: radial-gradient(closest-side, #A24BFF, rgb(140 50 235 / 0.65) 45%, transparent); animation: luz-b 25s ease-in-out infinite alternate; }
+@keyframes luz-a { to { transform: translate(75vw, 45vh); } } @keyframes luz-b { to { transform: translate(-70vw, -50vh); } }
+/* detrás del formulario se apaga la malla para que se lea sin esfuerzo */
+.login-main::after { content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: 660px; height: 760px; translate: -50% -54%; background: radial-gradient(closest-side, var(--noche) 62%, transparent); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .puntos i { animation: none; } }
 .login { width: min(360px, 100%); padding-bottom: 6vh; }
 .login__logo { display: block; width: 64px; height: 64px; margin-bottom: 1.6rem; }
 .login h1 { font: 800 1.65rem/1.2 var(--f-texto); letter-spacing: -0.01em; }
@@ -565,8 +574,7 @@ body:has(.tablero) main { width: calc(100% - 2 * clamp(16px, 2.4vw, 40px)); max-
 /* App instalada */
 .retomando .login { visibility: hidden; } /* mientras se mira si la sesión sigue viva */
 .instalar { width: 100%; min-height: 48px; border: 2px solid var(--mango); border-radius: var(--r-2); background: none; color: var(--mango); font: 400 1.05rem/1 var(--f-letrero); cursor: pointer; } .instalar:hover { background: var(--mango); color: var(--noche); } .instalar:focus-visible { outline: 3px solid var(--crema); outline-offset: 3px; }
-.login .instalar { margin-top: var(--e-4); }
-.instalar-como { color: var(--texto-2); font-weight: 700; font-size: 1rem; line-height: 1.4; } .login .instalar-como { margin-top: var(--e-4); text-align: center; }
+.instalar-como { color: var(--texto-2); font-weight: 700; font-size: 1rem; line-height: 1.4; }
 .avisos-cuenta:not(button) { color: var(--lima); font-weight: 800; font-size: 1rem; }
 .avisos-pide { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem 1.1rem; margin-bottom: var(--e-4); padding: 0.9rem 1.1rem; border: 1.5px solid var(--linea-fuerte); border-radius: var(--r-2); background: var(--sup-1); } .avisos-pide p { flex: 1 1 260px; font-weight: 800; line-height: 1.35; } .avisos-pide .instalar { width: auto; padding: 0 1.2rem; }
 .avisos-luego { min-height: 44px; border: 0; background: none; color: var(--texto-2); font: 800 1rem/1 var(--f-texto); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
