@@ -46,7 +46,7 @@ const AUTH={
   destino(){const p=new URLSearchParams(location.search).get('ir');return TODAS.includes(p)?p:''},
   /* la sesión venció: pedir la contraseña otra vez */
   vencio(){set(null);olvidar();location.replace(raiz+'index.html'+(TODAS.includes(pagina)?'?ir='+pagina:''))},
-  async salir(){if(!MUESTRA)try{await fetch('/api/salir',{method:'POST'})}catch(e){}set(null);olvidar();location.replace(raiz+'index.html')},
+  async salir(){if(!MUESTRA)try{await Promise.race([window.PF_SALIR?.(),new Promise(ok=>setTimeout(ok,4000))]);await fetch('/api/salir',{method:'POST'})}catch(e){}set(null);olvidar();location.replace(raiz+'index.html')},
   /* Página de inicio del usuario, relativa a Pages/ */
   inicio:()=>{const u=AUTH.usuario();return u?u.inicio:'estadisticas.html'}
 };

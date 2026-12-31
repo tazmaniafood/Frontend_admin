@@ -575,3 +575,6 @@ body:has(.tablero) main { width: calc(100% - 2 * clamp(16px, 2.4vw, 40px)); max-
 .instalar { width: 100%; min-height: 48px; border: 2px solid var(--mango); border-radius: var(--r-2); background: none; color: var(--mango); font: 400 1.05rem/1 var(--f-letrero); cursor: pointer; } .instalar:hover { background: var(--mango); color: var(--noche); } .instalar:focus-visible { outline: 3px solid var(--crema); outline-offset: 3px; }
 .login .instalar { margin-top: var(--e-4); }
 .instalar-como { color: var(--texto-2); font-weight: 700; font-size: 1rem; line-height: 1.4; } .login .instalar-como { margin-top: var(--e-4); text-align: center; }
+.avisos-cuenta:not(button) { color: var(--lima); font-weight: 800; font-size: 1rem; }
+.avisos-pide { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem 1.1rem; margin-bottom: var(--e-4); padding: 0.9rem 1.1rem; border: 1.5px solid var(--linea-fuerte); border-radius: var(--r-2); background: var(--sup-1); } .avisos-pide p { flex: 1 1 260px; font-weight: 800; line-height: 1.35; } .avisos-pide .instalar { width: auto; padding: 0 1.2rem; }
+.avisos-luego { min-height: 44px; border: 0; background: none; color: var(--texto-2); font: 800 1rem/1 var(--f-texto); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
