@@ -25,9 +25,9 @@ main { width: min(100% - 2 * clamp(var(--e-4), 2.4vw, 40px), 1480px); margin-inl
 .cuenta-btn:hover, .cuenta-btn[aria-expanded="true"] { border-color: var(--mango); }
 .cuenta-btn svg { width: 20px; height: 20px; }
 /* cuántos pedidos esperan en cada sección */
-.menu a .hay { display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: var(--r-pill); background: var(--mango); color: var(--noche); font: 900 0.76rem/1 var(--f-texto); }
-.menu a .hay.tarde { background: var(--tomate); color: var(--crema); }
-.menu a .hay:empty { display: none; }
+:is(.menu a, .sello) .hay { display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: var(--r-pill); background: var(--mango); color: var(--noche); font: 900 0.76rem/1 var(--f-texto); }
+:is(.menu a, .sello) .hay.tarde { background: var(--tomate); color: var(--crema); }
+:is(.menu a, .sello) .hay:empty { display: none; }
 .cuenta-menu {
   position: absolute; z-index: 50; top: calc(100% + 10px); right: 0; min-width: 210px;
   display: none; padding: var(--e-4); background: var(--sup-2); color: var(--crema);
@@ -233,7 +233,7 @@ body.cocina .lista { min-height: 0; overflow-y: auto; overscroll-behavior: conta
 .camara.enviando .cam-bar { opacity: 0.6; pointer-events: none; }
 
 /* =====================================================================
-   Todos los pedidos
+   Pedidos
    ===================================================================== */
 .buscar { width: 100%; min-height: 58px; gap: var(--e-3); padding: 0 var(--e-4); background: var(--sup-1); border: 1.5px solid var(--linea-fuerte); border-radius: var(--r-3); }
 .buscar input { font-size: 1.05rem; }
@@ -242,23 +242,23 @@ body.cocina .lista { min-height: 0; overflow-y: auto; overscroll-behavior: conta
 .estados .f b { font: 400 2.3rem/1 var(--f-letrero); color: var(--c); }
 .estados .f:hover { background: var(--sup-2); }
 .estados .f.on { background: var(--c); color: var(--noche); } .estados .f.on b { color: inherit; }
-.f-nuevo { --c: var(--cian) !important; } .f-listo { --c: var(--lima) !important; } .f-cancelado { --c: var(--tomate) !important; }
+.f-nuevo { --c: var(--mango) !important; } .f-listo { --c: var(--lima) !important; } .f-cancelado { --c: var(--tomate) !important; }
 .grupo + .grupo { margin-top: var(--e-6); }
 .grupo h2 { margin-bottom: var(--e-3); font: 400 1.45rem/1.1 var(--f-letrero); }
-.grupo ol { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--e-2); }
-.ped { display: grid; grid-template-columns: 6.2rem minmax(0, 1.15fr) minmax(0, 1.25fr) minmax(170px, 0.9fr) 8.5rem 60px; gap: var(--e-5); align-items: start; padding: var(--e-4); border-radius: var(--r-3); background: var(--sup-1); }
-.ped:hover { background: var(--sup-2); }
-.ped small { font-size: 0.88rem; font-weight: 700; color: var(--texto-2); }
-.ped__id, .ped__cli, .ped__plata { display: grid; justify-items: start; gap: 3px; min-width: 0; }
-.ped__id b, .ped__plata b { font: 400 1.45rem/1.05 var(--f-letrero); }
-.ped__cli b { font-size: 1.1rem; font-weight: 900; line-height: 1.25; }
-.ped__cli :is(a, span) { color: var(--texto-2); font-size: 0.94rem; font-weight: 700; text-decoration: none; overflow-wrap: anywhere; } .ped__cli a:hover { color: var(--crema); text-decoration: underline; text-underline-offset: 3px; }
-.ped__ord { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; } .ped__ord li { display: flex; gap: 0.45rem; font-weight: 800; line-height: 1.3; } .ped__ord small { display: block; } .ped__ord b { font-weight: 900; color: var(--texto-2); }
+.grupo ol { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr)); align-items: start; gap: var(--e-4); }
+/* el papel de Cocina con todos los datos */
+.ped { --gris: color-mix(in srgb, var(--noche) 72%, var(--crema)); --raya: 1.5px solid rgb(13 9 25 / 0.16); display: grid; gap: 0.85rem; min-width: 0; padding: var(--e-4); border-radius: var(--r-1); background: var(--crema); color: var(--noche); }
+.ped small { color: var(--gris); font-size: 0.9rem; font-weight: 700; } .ped a { color: inherit; overflow-wrap: anywhere; text-underline-offset: 3px; } .ped :focus-visible { outline-color: var(--uva); }
+.ped > header { display: flex; align-items: baseline; justify-content: space-between; gap: 0.3rem 1rem; } .ped > header b { font: 400 1.65rem/1 var(--f-letrero); } .ped > header span { color: var(--gris); font-size: 0.95rem; font-weight: 800; }
+.ped__ord { display: grid; gap: 0.5rem; margin: 0; padding: 0.85rem 0 0; border-top: var(--raya); list-style: none; } .ped__ord li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.5rem; font-size: 1.05rem; font-weight: 900; line-height: 1.25; } .ped__ord small { display: block; margin-top: 2px; } .ped__ord em { font-style: normal; font-variant-numeric: tabular-nums; }
+.ped .ojo { margin: 0; }
+.ped__total { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin: 0; padding-top: 0.75rem; border-top: var(--raya); font-weight: 900; } .ped__total b { font: 400 1.65rem/1 var(--f-letrero); font-variant-numeric: tabular-nums; }
+.ped dl { display: grid; gap: 0.55rem; margin: 0; padding-top: 0.85rem; border-top: var(--raya); } .ped dl > div { display: grid; grid-template-columns: 5.4rem minmax(0, 1fr); gap: 0.6rem; } .ped dt { color: var(--gris); font-size: 0.95rem; font-weight: 800; } .ped dd { margin: 0; font-weight: 800; line-height: 1.35; } .ped dd b { font-weight: 900; }
+.ped .falta-pago { color: #B3001B; } .ped .ya-pago { display: block; min-height: 40px; margin: 0.4rem 0 0; padding: 0 0.9rem; border: 0; border-radius: 8px; background: var(--noche); color: var(--crema); font-weight: 900; }
+.ped .ruta b { color: var(--noche); } .ped .pasos i { background: rgb(13 9 25 / 0.15); } .ped .pasos .ya { background: var(--uva); } .ped .ver { min-height: 40px; padding: 0; border: 0; background: none; color: var(--uva); font-weight: 900; text-decoration: underline; text-underline-offset: 3px; } .ped__foto .sub { display: block; }
+.ped.no { opacity: 0.72; } .ped.no :is(.ped__ord, .ped__total b) { text-decoration: line-through; } .ped.no .ruta b { color: #B3001B; }
 .ruta { display: grid; gap: 7px; justify-items: stretch; } .ruta b { font: 400 1.12rem/1.1 var(--f-letrero); color: var(--c); }
 .pasos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; } .pasos i { height: 7px; border-radius: 4px; background: var(--sup-3); } .pasos .ya { background: var(--c); }
-.ped__plata { justify-items: end; text-align: right; } .ped .falta-pago { color: var(--mango); font-weight: 900; }
-.ped__foto { justify-self: end; } .ped__foto .sub { display: block; font-size: 0.8rem; text-align: center; }
-.ped.no :is(.ped__ord, .ped__plata b) { text-decoration: line-through; opacity: 0.65; }
 .foto { display: block; width: 52px; height: 52px; padding: 0; border: 1.5px solid var(--linea-fuerte); border-radius: 10px; overflow: hidden; background: var(--noche); }
 .foto img { width: 100%; height: 100%; object-fit: cover; }
 .foto:hover { border-color: var(--mango); }
@@ -270,15 +270,10 @@ body.cocina .lista { min-height: 0; overflow-y: auto; overscroll-behavior: conta
 .visor img { width: 100%; min-height: 0; flex: 1; max-height: calc(92dvh - 110px); object-fit: contain; background: var(--noche); }
 .visor-pie { margin: 0; padding: var(--e-3) var(--e-4); color: var(--texto-2); font-weight: 700; font-size: var(--t-0); text-align: center; }
 .visor-pie:empty { display: none; }
-@media (max-width: 1080px) {
-  .ped { grid-template-columns: 6.2rem minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "id cli ruta" "foto ord plata"; gap: var(--e-3) var(--e-4); }
-  .ped__id { grid-area: id; } .ped__cli { grid-area: cli; } .ped__ord { grid-area: ord; } .ruta { grid-area: ruta; } .ped__plata { grid-area: plata; } .ped__foto { grid-area: foto; justify-self: start; }
-}
+
 @media (max-width: 640px) {
   .estados { display: flex; gap: var(--e-2); overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--e-4)); padding-inline: var(--e-4); } .estados::-webkit-scrollbar { display: none; }
   .estados .f { flex: none; min-width: 104px; min-height: 78px; padding: var(--e-3); font-size: 0.92rem; } .estados .f b { font-size: 1.8rem; }
-  .ped { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "id plata" "ruta ruta" "cli cli" "ord foto"; gap: var(--e-4); }
-  .ped__id { display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; } .ped__foto { align-self: end; }
 }
 
 /* =====================================================================
@@ -555,7 +550,6 @@ body:has(.tablero) main { width: calc(100% - 2 * clamp(16px, 2.4vw, 40px)); max-
 .sin-red.muestra { background: var(--sup-3); }
 .sin-red + .sin-red.solo-vivo { display: none; }
 .ojo { margin: 0 0 var(--e-3); padding: 0.5rem 0.7rem; border-radius: 8px; background: var(--mango); color: var(--noche); font-size: 0.98rem; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; } .ojo b { font-weight: 900; }
-.ped__ord .ojo { display: block; margin: 0.4rem 0 0; } .ped__ord .ojo b { color: inherit; }
 .ya-pago { justify-self: start; min-height: 36px; margin-top: 0.35rem; padding: 0 0.8rem; border: 1.5px solid var(--mango); border-radius: 8px; background: none; color: var(--mango); font: 800 0.9rem/1 var(--f-texto); cursor: pointer; }
 .login form.muestra label { display: none; }
 
@@ -600,3 +594,14 @@ html.baja { font-size: 15px; } .baja .cocina .ticket header { flex-wrap: wrap; g
 /* girada, lo de arriba del celular queda a la izquierda */
 .girada body.cocina > main { padding-left: max(8px, env(safe-area-inset-top, 0px)); padding-right: max(8px, env(safe-area-inset-bottom, 0px)); padding-bottom: 8px; } .girada .cocina .carpa__fila { padding-left: max(10px, env(safe-area-inset-top, 0px)); padding-right: max(10px, env(safe-area-inset-bottom, 0px)); }
 
+/* ---------- El sello lleva a Cocina, con cuántos pedidos esperan ---------- */
+.carpa .sello { position: relative; overflow: visible; } .carpa .sello img { border-radius: 50%; } .carpa .sello[aria-current="page"] { border-color: var(--mango); } .carpa .sello .hay { position: absolute; top: -5px; right: -9px; box-shadow: 0 0 0 2px var(--noche); } @media (min-width: 721px) { .carpa .sello + .menu { margin-left: 4px; } }
+.compacta .cocina .sello .hay { top: -4px; right: -10px; min-width: 20px; height: 20px; }
+
+/* ---------- Halar para actualizar ---------- */
+html { overscroll-behavior-y: contain; }
+.recarga { position: fixed; z-index: 80; top: 0; left: 50%; width: max-content; display: flex; align-items: center; gap: 0.7rem; padding: 0.4rem 1.1rem 0.4rem 0.45rem; white-space: nowrap; pointer-events: none; border-radius: 99px; background: var(--crema); color: var(--noche); font: 800 1rem/1 var(--f-texto); transform: translate(-50%, calc(-100% - 8px + var(--y, 0px))); }
+.recarga img { width: 42px; height: 42px; rotate: var(--g, 0deg); } .recarga.suelta { transition: transform 0.28s var(--ease); } .recarga.lista { background: var(--mango); } .recarga.girando img { animation: recarga 0.6s linear infinite; } @keyframes recarga { to { rotate: 1turn; } }
+/* celular: las cuatro secciones caben sin correr el menú */
+@media (max-width: 480px) { body:not(.cocina) .carpa .menu { gap: 0; justify-content: space-between; padding-inline: 12px; } body:not(.cocina) .carpa .menu a { padding-inline: 2px; font-size: clamp(0.84rem, 3.7vw, 1rem); gap: 4px; } body:not(.cocina) .carpa .menu .hay { min-width: 19px; height: 19px; padding: 0 5px; } }
+.compacta body.cocina .carpa .menu { margin-left: 10px; }

@@ -1,4 +1,4 @@
-/* Todos los pedidos: arriba el buscador y los estados con su cuenta; abajo los pedidos, agrupados
+/* Pedidos: arriba el buscador y los estados con su cuenta; abajo los pedidos, agrupados
    por lo que falta hacer. Cada uno muestra por dónde va (4 pasos), quién lo pidió, qué lleva y su pago.
    La foto de entrega se muestra así:
      - si todavía no se envió al servidor, la que quedó guardada en el celular;
@@ -22,18 +22,30 @@ function evidencia(o){
 const PASO={nuevo:1,cocina1:2,cocina2:2,listo:3,entregado:4};
 function ruta(o){
   const v=PF.vis(o),p=PASO[o.estado]||0,sin=o.estado==='cancelado';
-  const nota=sin?'':o.estado==='nuevo'?'Falta empezarlo':p===2?'En la cocina':p===3?(o.tipo==='llevar'?'Pasan a recogerlo':'Va para donde el cliente'):o.entregado?new Date(o.entregado).toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'}):'';
+  const nota=sin?'':o.estado==='nuevo'?'Falta empezarlo':p===2?'En la cocina':p===3?(o.tipo==='llevar'?'Pasan a recogerlo':'Va para donde el cliente'):'';
   return `<div class="ruta" style="--c:${v.c}"><b>${v.t}</b>${sin?'':`<span class="pasos" role="img" aria-label="Paso ${p} de 4">${[1,2,3,4].map(i=>`<i${i<=p?' class="ya"':''}></i>`).join('')}</span>`}${nota?`<small>${nota}</small>`:''}</div>`;
 }
+const MIN=60000,h12=f=>new Date(f).toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'});
+const dia=f=>{const d=new Date(f),h=new Date(),a=new Date(Date.now()-864e5);return d.toDateString()===h.toDateString()?'Hoy':d.toDateString()===a.toDateString()?'Ayer':d.toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short'})};
+const dura=m=>m<60?`${m} min`:`${Math.floor(m/60)} h ${m%60} min`;
+/* El mismo papel de Cocina, con todo lo que se sabe del pedido */
 function fila(o){
-  const dom=o.tipo!=='llevar',vivo=PASO[o.estado]<4;
-  return `<li class="ped${o.estado==='cancelado'?' no':''}">
-    <div class="ped__id"><b>#${esc(o.id)}</b><small>${PF.hace(o.creado)}</small></div>
-    <div class="ped__cli"><b>${esc(o.cliente)}</b><a href="tel:${esc(String(o.tel).replace(/\s/g,''))}">${esc(o.tel)}</a>${dom&&o.dir?`<a href="https://maps.google.com/?q=${encodeURIComponent(o.dir)}" target="_blank" rel="noopener">${esc(o.dir)}</a>`:dom?'<span>Sin dirección</span>':'<span>Lo recoge</span>'}</div>
-    <ul class="ped__ord">${o.items.map(i=>`<li><b>${esc(i.q)}×</b> <span>${esc(i.n)}${i.d?`<small>${esc(i.d)}</small>`:''}</span></li>`).join('')}${o.nota?`<li class="ojo"><b>Ojo:</b> ${esc(o.nota)}</li>`:''}</ul>
+  const dom=o.tipo!=='llevar',vivo=PASO[o.estado]<4,no=o.estado==='cancelado',tel=String(o.tel||'').replace(/[^\d+]/g,''),uds=o.items.reduce((t,i)=>t+(+i.q||0),0);
+  const dato=(t,v)=>v?`<div><dt>${t}</dt><dd>${v}</dd></div>`:'';
+  return `<li class="ped${no?' no':''}">
+    <header><b>#${esc(o.id)}</b><span>${dia(o.creado)}, ${h12(o.creado)}</span></header>
     ${ruta(o)}
-    <div class="ped__plata"><b>${PF.fmt(o.total)}</b><small${!o.pagado&&vivo?' class="falta-pago"':''}>${o.pagado?'Pagado':'Sin pagar'} · ${esc(MEDIO[o.medio]||o.medio||'—')}</small>${!o.pagado&&vivo&&o.medio==='stripe'?`<button class="ya-pago" type="button" data-pago="${o.id}">Ya pagó</button>`:''}</div>
-    <div class="ped__foto">${evidencia(o)}</div>
+    <ul class="ped__ord">${o.items.map(i=>`<li><b>${esc(i.q)}×</b><span>${esc(i.n)}${i.d?`<small>${esc(i.d)}</small>`:''}</span>${i.p?`<em>${PF.fmt(i.p*i.q)}</em>`:''}</li>`).join('')}</ul>
+    ${o.nota?`<p class="ojo"><b>Ojo:</b> ${esc(o.nota)}</p>`:''}
+    <p class="ped__total"><span>Total <small>${uds} ${uds===1?'producto':'productos'}</small></span><b>${PF.fmt(o.total)}</b></p>
+    <dl>
+      ${dato('Pago',`<span${!o.pagado&&vivo?' class="falta-pago"':''}>${esc(MEDIO[o.medio]||o.medio||'Sin definir')}, ${o.pagado?'pagado':'sin pagar'}</span>${!o.pagado&&vivo&&o.medio==='stripe'?`<button class="ya-pago" type="button" data-pago="${o.id}">Ya pagó</button>`:''}`)}
+      ${dato('Cliente',`<b>${esc(o.cliente)}</b>${o.idioma==='en'?' <small>Pidió en inglés</small>':''}`)}
+      ${dato('Celular',tel?`<a href="tel:${esc(tel)}">${esc(o.tel)}</a>`:'')}
+      ${dato('Entrega',dom?(o.dir?`<a href="https://maps.google.com/?q=${encodeURIComponent(o.dir.replace(/\s*\([^)]*\)\s*$/,''))}" target="_blank" rel="noopener">${esc(o.dir)}</a>`:'A domicilio, sin dirección'):'Lo recoge el cliente')}
+      ${dato(o.entregado?'Entregado':vivo?'Esperando':'',o.entregado?`${dia(o.entregado)}, ${h12(o.entregado)} <small>Tardó ${dura(Math.max(0,Math.round((o.entregado-o.creado)/MIN)))}</small>`:vivo?dura(PF.minutos(o.creado)):'')}
+    </dl>
+    ${evidencia(o)?`<div class="ped__foto">${evidencia(o)}</div>`:''}
   </li>`;
 }
 const GRUPOS=[['nuevo','En cocina'],['listo','Por entregar'],['entregado','Entregados'],['cancelado','Cancelados']];

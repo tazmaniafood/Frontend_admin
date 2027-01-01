@@ -2,9 +2,9 @@
    - /api/ NUNCA se guarda aquí: pedidos y sesión siempre van al servidor.
    - Las páginas se piden primero a internet; la copia guardada solo sale si no hay conexión.
    - Lo que lleva ?v=NN no cambia, así que sale de la copia. Al publicar se sube V junto con los ?v=. */
-const V = '72', CACHE = 'palfilo-panel-' + V, LETRAS = 'palfilo-letras';
+const V = '73', CACHE = 'palfilo-panel-' + V, LETRAS = 'palfilo-letras';
 const PAGINAS = ['index.html', 'Pages/admin.html', 'Pages/cocina.html', 'Pages/entregas.html', 'Pages/todos-pedidos.html', 'Pages/respuestas.html', 'Pages/estadisticas.html'];
-const PIEZAS = ['Styles/palfilo.css', 'Styles/panel.css', 'JS/app.js', 'JS/auth.js', 'JS/login.js', 'JS/teclado.js', 'JS/data.js', 'JS/cocina.js', 'JS/horizontal.js', 'JS/entregas.js', 'JS/todos-pedidos.js', 'JS/respuestas.js', 'JS/estadisticas.js', 'IMG/Logo-palfilo-sello.png', 'IMG/Marca/logo-principal.png', 'IMG/Marca/logo-horizontal.png', 'IMG/favicon.png'];
+const PIEZAS = ['Styles/palfilo.css', 'Styles/panel.css', 'JS/app.js', 'JS/auth.js', 'JS/login.js', 'JS/teclado.js', 'JS/data.js', 'JS/cocina.js', 'JS/horizontal.js', 'JS/entregas.js', 'JS/todos-pedidos.js', 'JS/respuestas.js', 'JS/recarga.js', 'JS/estadisticas.js', 'IMG/Logo-palfilo-sello.png', 'IMG/Marca/logo-principal.png', 'IMG/Marca/logo-horizontal.png', 'IMG/favicon.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll([...PAGINAS.map((p) => new Request(p, { cache: 'reload' })), ...PIEZAS.map((p) => p + '?v=' + V)])).then(() => self.skipWaiting()));

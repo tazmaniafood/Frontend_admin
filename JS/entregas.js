@@ -108,7 +108,7 @@ async function enviar(){
   const ok=await subir(o.id,blob);
   o.estado='entregado';o.entregado=Date.now();
   o.pagado=true; // si era en efectivo, se cobró al entregar
-  o.miniatura=await miniatura(blob); // pequeña, para verla en "Todos los pedidos"
+  o.miniatura=await miniatura(blob); // pequeña, para verla en "Pedidos"
   if(ok){delete o.foto;delete o.fotoPendiente;o.fotoEnviada=true}
   else{o.foto=await aTexto(blob);o.fotoPendiente=true}
   if(!guardar()){ // sin espacio en el celular: no se pierde la entrega, pero avisa
