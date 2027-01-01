@@ -10,7 +10,11 @@
 const raiz=new URL('..',document.currentScript.src).href;
 if('serviceWorker' in navigator){
   const habia=!!navigator.serviceWorker.controller;let nueva=false;
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(habia)nueva=true});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(!habia)return;nueva=true;
+    /* en la entrada no hay nada que perder: se refresca de una vez, salvo que ya estén escribiendo */
+    const l=document.getElementById('login');if(l&&![...l.querySelectorAll('input')].some(i=>i.value))location.reload();
+  });
   navigator.serviceWorker.register(raiz+'sw.js').then(r=>{
     setInterval(()=>r.update().catch(()=>{}),3600000);
     document.addEventListener('visibilitychange',()=>{
