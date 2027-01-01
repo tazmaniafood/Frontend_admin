@@ -24,6 +24,9 @@ if('serviceWorker' in navigator){
   }).catch(()=>{});
 }
 
+/* en celular, la página actual siempre a la vista en el menú que corre (los contadores llegan después y la empujan) */
+{const m=document.querySelector('.menu'),a=m?.querySelector('[aria-current="page"]'),ve=()=>{if(a)m.scrollLeft=a.offsetLeft-m.offsetLeft-(m.clientWidth-a.offsetWidth)/2};ve();if(a&&window.ResizeObserver){const r=new ResizeObserver(ve);[...m.children].forEach(x=>r.observe(x))}}
+
 /* ---------- Instalar ---------- */
 const instalada=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const iphone=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);

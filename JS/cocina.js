@@ -29,10 +29,10 @@ function pintar(){
   });
 }
 const DICE={nuevo:'volvió a Nuevos',cocina1:'lo prepara Cocinero 1',cocina2:'lo prepara Cocinero 2',listo:'listo para entregar',cancelado:'cancelado'};
-function mover(id,estado,deshacer){
+function mover(id,estado,deshacer,seguro){
   d=PF.load(); // lo último guardado: puede haber otra pantalla abierta
   const o=d.find(x=>x.id===+id);if(!o||o.estado===estado)return pintar();
-  if(estado==='cancelado'&&!deshacer&&!confirm(`¿Cancelar el pedido #${o.id} de ${o.cliente}?`))return;
+  if(estado==='cancelado'&&!deshacer&&!seguro&&!confirm(`¿Cancelar el pedido #${o.id} de ${o.cliente}?`))return;
   const antes=o.estado,quien=o.cocinero;
   o.estado=estado;
   if(estado==='cocina1')o.cocinero=1;else if(estado==='cocina2')o.cocinero=2;else if(estado==='nuevo')delete o.cocinero;
@@ -43,7 +43,13 @@ function mover(id,estado,deshacer){
   else PF.aviso(`#${o.id} ${DICE[estado]}`,()=>mover(id,antes,{quien}));
 }
 document.querySelector('.tablero').addEventListener('click',e=>{
-  const b=e.target.closest('[data-a]');if(b)mover(b.closest('.ticket').dataset.id,b.dataset.a);
+  const b=e.target.closest('[data-a]');if(!b)return;
+  /* con la página girada el aviso del sistema saldría de lado: se confirma tocando otra vez el mismo botón */
+  if(b.dataset.a==='cancelado'&&document.documentElement.classList.contains('girada')){
+    if(!b.dataset.seguro){b.dataset.seguro=1;b.textContent='¿Seguro? Toca otra vez';setTimeout(()=>{delete b.dataset.seguro;b.textContent='Cancelar pedido'},4000);return}
+    return mover(b.closest('.ticket').dataset.id,'cancelado',null,true);
+  }
+  mover(b.closest('.ticket').dataset.id,b.dataset.a);
 });
 pintar();
 setInterval(()=>{d=PF.load();pintar()},30000);

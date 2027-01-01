@@ -1,10 +1,10 @@
 /* El panel como app: abre rápido y también sin internet.
-   - /api/ NUNCA se guarda aquí: pedidos, mensajes y sesión siempre van al servidor.
+   - /api/ NUNCA se guarda aquí: pedidos y sesión siempre van al servidor.
    - Las páginas se piden primero a internet; la copia guardada solo sale si no hay conexión.
    - Lo que lleva ?v=NN no cambia, así que sale de la copia. Al publicar se sube V junto con los ?v=. */
-const V = '70', CACHE = 'palfilo-panel-' + V, LETRAS = 'palfilo-letras';
-const PAGINAS = ['index.html', 'Pages/admin.html', 'Pages/cocina.html', 'Pages/entregas.html', 'Pages/todos-pedidos.html', 'Pages/mensajes.html', 'Pages/estadisticas.html'];
-const PIEZAS = ['Styles/palfilo.css', 'Styles/panel.css', 'JS/app.js', 'JS/auth.js', 'JS/login.js', 'JS/teclado.js', 'JS/data.js', 'JS/cocina.js', 'JS/entregas.js', 'JS/todos-pedidos.js', 'JS/mensajes.js', 'JS/estadisticas.js', 'IMG/Logo-palfilo-sello.png', 'IMG/Marca/logo-principal.png', 'IMG/Marca/logo-horizontal.png', 'IMG/favicon.png'];
+const V = '71', CACHE = 'palfilo-panel-' + V, LETRAS = 'palfilo-letras';
+const PAGINAS = ['index.html', 'Pages/admin.html', 'Pages/cocina.html', 'Pages/entregas.html', 'Pages/todos-pedidos.html', 'Pages/respuestas.html', 'Pages/estadisticas.html'];
+const PIEZAS = ['Styles/palfilo.css', 'Styles/panel.css', 'JS/app.js', 'JS/auth.js', 'JS/login.js', 'JS/teclado.js', 'JS/data.js', 'JS/cocina.js', 'JS/horizontal.js', 'JS/entregas.js', 'JS/todos-pedidos.js', 'JS/respuestas.js', 'JS/estadisticas.js', 'IMG/Logo-palfilo-sello.png', 'IMG/Marca/logo-principal.png', 'IMG/Marca/logo-horizontal.png', 'IMG/favicon.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll([...PAGINAS.map((p) => new Request(p, { cache: 'reload' })), ...PIEZAS.map((p) => p + '?v=' + V)])).then(() => self.skipWaiting()));
@@ -37,7 +37,8 @@ self.addEventListener('push', (e) => {
   }));
 });
 self.addEventListener('notificationclick', (e) => {
-  e.notification.close(); const destino = new URL('Pages/' + e.notification.data.ir, self.registration.scope).href;
+  e.notification.close(); const ir = e.notification.data.ir === 'mensajes.html' ? 'respuestas.html' : e.notification.data.ir; /* así se llamaba antes */
+  const destino = new URL('Pages/' + ir, self.registration.scope).href;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (v) => {
     const c = v.find((x) => x.url.split('?')[0] === destino) || v[0]; /* en la mitad de una entrega no se cambia de página */
     if (!c) return self.clients.openWindow(destino);

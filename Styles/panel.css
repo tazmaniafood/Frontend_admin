@@ -4,7 +4,7 @@
    piezas propias del panel solo con esos tokens: tablero de cocina,
    entregas, tabla de pedidos, estadísticas y editor del menú.
    Colores de estado: nuevo crema, Cocinero 1 cian, Cocinero 2 mango, listo lima
-   y cancelado tomate. Estadísticas: ventas cian, ganancia lima, gastos tomate, platos mango.
+   y cancelado tomate. Estadísticas: ventas cian, platos mango.
    Ninguna letra brilla.
    ===================================================================== */
 :root {
@@ -160,8 +160,23 @@ main { width: min(100% - 2 * clamp(var(--e-4), 2.4vw, 40px), 1480px); margin-inl
 .b-cancela { display: block; min-height: 40px; margin: 6px auto 0; padding: 0 0.6rem; border: 0; background: none; color: color-mix(in srgb, var(--noche) 72%, var(--crema)); font-size: 0.88rem; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
 .b-cancela:hover { color: #B3001B; }
 .ticket :focus-visible { outline-color: var(--uva); }
-@media (max-width: 1100px) { .tablero { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 640px) { .tablero { grid-template-columns: 1fr; min-height: 0; } .lista { min-height: 0; } .lista .empty { padding: var(--e-4); } .col h2 { min-height: 58px; } }
+/* Cocina fija: la página mide lo que la pantalla y los 4 tableros van siempre uno al lado del otro.
+   Cada uno baja por su cuenta cuando se llena; la cabecera y los títulos no se mueven. */
+body.cocina { --alto: 100dvh; display: flex; flex-direction: column; height: var(--alto); min-height: 0; overflow: hidden; }
+body.cocina > .carpa { flex: none; } body.cocina > .pie { display: none; }
+body.cocina > main { flex: 1; min-height: 0; display: flex; flex-direction: column; margin-block: 0; padding-block: var(--e-4); }
+body.cocina .tablero { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); } body.cocina .col { min-width: 0; min-height: 0; } body.cocina .col h2 { flex: none; }
+body.cocina .lista { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--linea-fuerte) transparent; } body.cocina .ticket { overflow-wrap: break-word; min-width: 0; }
+
+/* pantallas angostas (celular acostado, tableta): todo más apretado para que quepan los 4 */
+.compacta body.cocina > main { width: auto; padding: 8px max(8px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); }
+.compacta .cocina .tablero { gap: 8px; } .compacta .cocina .col { border-radius: 10px; }
+.compacta .cocina .col h2 { min-height: 36px; padding: 2px 10px; gap: 6px; font-size: 1.05rem; white-space: nowrap; } .compacta .cocina .col h2 .n { font-size: 1.3rem; }
+.compacta .cocina .lista { gap: 7px; padding: 7px; } .compacta .cocina .lista .empty { padding: 10px 4px; font-size: 0.92rem; }
+.compacta .cocina .ticket { padding: 8px 9px; } .compacta .cocina .ticket header b { font-size: 1.25rem; } .compacta .cocina .ticket .t { font-size: 0.84rem; } .compacta .cocina .ticket .para { padding-bottom: 5px; font-size: 0.82rem; line-height: 1.25; }
+.compacta .cocina .ticket ul { margin: 7px 0 9px; gap: 5px; } .compacta .cocina .ticket li { font-size: 0.98rem; line-height: 1.2; } .compacta .cocina .ticket li small { font-size: 0.86rem; }
+.compacta .cocina .acepta { grid-template-columns: repeat(auto-fit, minmax(4.9rem, 1fr)); gap: 5px; } .compacta .cocina .acepta p { font-size: 0.84rem; } .compacta .cocina .b-coc { min-height: 46px; font-size: 0.98rem; } .compacta .cocina .b-coc.listo { font-size: 1.1rem; } .compacta .cocina .b-cancela { min-height: 36px; margin-top: 2px; font-size: 0.82rem; }
+.compacta .cocina .avisos-pide { flex: none; margin: 0 0 8px; padding: 5px 10px; font-size: 0.9rem; }
 
 /* =====================================================================
    Entregas
@@ -272,28 +287,14 @@ main { width: min(100% - 2 * clamp(var(--e-4), 2.4vw, 40px), 1480px); margin-inl
    Estadísticas
    ===================================================================== */
 /* un color por tema; la letra siempre en crema */
-.c-venta { --k: var(--cian); } .c-gana { --k: var(--lima); } .c-gasto { --k: var(--tomate); } .c-plato { --k: var(--mango); }
-.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.45fr); gap: var(--e-4); margin-bottom: var(--e-4); }
+.c-venta { --k: var(--cian); } .c-plato { --k: var(--mango); }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e-4); margin-bottom: var(--e-4); }
 .kpi { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr auto; gap: var(--e-2) var(--e-3); padding: var(--e-4) var(--e-5); min-width: 0; min-height: 168px; background: var(--sup-1); border-radius: var(--r-4); }
 .kpi small { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1rem; }
 .kpi small svg { width: 18px; height: 18px; }
 .kpi b { align-self: center; font: 400 clamp(2rem, 1.2rem + 1.7vw, 2.9rem)/1 var(--f-letrero); font-variant-numeric: tabular-nums; }
 .kpi em { grid-column: 1 / -1; font-style: normal; font-size: 0.92rem; font-weight: 700; color: var(--texto-2); }
 .mini { align-self: center; display: flex; align-items: flex-end; gap: 4px; height: 46px; } .mini i { width: 9px; border-radius: 3px 3px 0 0; background: var(--k); }
-.k-google { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr; align-items: center; gap: var(--e-5); }
-.g-nota { display: grid; gap: var(--e-3); }
-.g-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-.g-dist { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 0.86rem; font-weight: 800; color: var(--texto-2); }
-.g-dist li { display: grid; grid-template-columns: 26px minmax(0, 1fr) 30px; align-items: center; gap: var(--e-2); }
-.g-dist li span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
-.g-dist i { height: 7px; background: var(--sup-3); border-radius: var(--r-pill); overflow: hidden; }
-.kpi .g-dist i b { display: block; height: 100%; font-size: 0; background: var(--mango); border-radius: var(--r-pill); }
-.estrellas { display: inline-flex; gap: 1px; color: var(--mango); }
-.g-dist { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 0.74rem; font-weight: 800; color: var(--texto-2); }
-.g-dist li { display: grid; grid-template-columns: 24px minmax(0, 1fr) 30px; align-items: center; gap: var(--e-2); }
-.g-dist li span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
-.g-dist i { height: 7px; background: rgb(255 241 220 / 0.08); border-radius: var(--r-pill); overflow: hidden; }
-.kpi .g-dist i b { display: block; height: 100%; font-size: 0; background: var(--mango); border-radius: var(--r-pill); }
 .sube { color: var(--lima); font-weight: 900; } .baja { color: var(--tomate); font-weight: 900; }
 .est-tabs { padding: var(--e-4) var(--e-5) 0; }
 .est-tabs .chips { margin: 0; }
@@ -308,11 +309,6 @@ main { width: min(100% - 2 * clamp(var(--e-4), 2.4vw, 40px), 1480px); margin-inl
 .bloque-est { min-width: 0; }
 .bloque-est h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0 0 var(--e-4); font: 400 1.35rem/1.15 var(--f-letrero); color: var(--crema); }
 .bloque-est h3 small { color: var(--texto-2); font: 700 0.95rem/1.3 var(--f-texto); }
-.resumen-gastos { display: grid; grid-template-columns: 1.2fr 1fr 0.8fr 1.2fr; gap: var(--e-4) var(--e-6); margin-bottom: var(--e-6); padding-bottom: var(--e-5); border-bottom: 1px solid var(--linea); }
-.rg { display: grid; align-content: start; gap: 4px; min-width: 0; }
-.rg small, .dato small { color: var(--texto-2); font-size: 0.92rem; font-weight: 800; }
-.rg b { font: 400 2.1rem/1.05 var(--f-letrero); }
-.rg em { font-style: normal; color: var(--texto-2); font-size: 0.88rem; font-weight: 700; }
 .datos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e-4); margin-top: var(--e-6); padding-top: var(--e-5); border-top: 1px solid var(--linea); }
 .dato { display: grid; gap: 4px; min-width: 0; }
 .dato b { font: 400 1.35rem/1.15 var(--f-letrero); }
@@ -339,16 +335,15 @@ main { width: min(100% - 2 * clamp(var(--e-4), 2.4vw, 40px), 1480px); margin-inl
 .rank .pista { height: 9px; background: var(--sup-3); border-radius: var(--r-pill); overflow: hidden; }
 .rank .pista i { display: block; height: 100%; background: var(--k, var(--cian)); border-radius: var(--r-pill); }
 
-@media (max-width: 1240px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } .k-google { grid-column: 1 / -1; min-height: 0; } .dos-col.graf { grid-template-columns: 1fr; } }
+@media (max-width: 1240px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dos-col.graf { grid-template-columns: 1fr; } }
 @media (max-width: 760px) {
-  .resumen-gastos, .datos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dos-col, .rank.dos { grid-template-columns: 1fr; }
   .rank li { grid-template-columns: 26px minmax(0, 1fr) 52px 44px; grid-template-areas: "pos nm q pc" ". pista pista pista"; row-gap: 5px; }
   .rank .pos { grid-area: pos; } .rank .nm { grid-area: nm; white-space: normal; } .rank b { grid-area: q; } .rank .pc { grid-area: pc; } .rank .pista { grid-area: pista; }
   .rank .nm small { display: block; margin: 0; }
 }
 @media (max-width: 560px) {
-  .kpis { gap: var(--e-3); grid-template-columns: 1fr; } .kpi { min-height: 0; gap: var(--e-3); } .kpi b { font-size: 2.9rem; } .k-google { grid-template-columns: 1fr; gap: var(--e-4); }
+  .kpis { gap: var(--e-3); grid-template-columns: 1fr; } .kpi { min-height: 0; gap: var(--e-3); } .kpi b { font-size: 2.9rem; }
   .barras { height: 190px; gap: 5px; } .b small { font-size: 0.8rem; }
   .cuerpo, .est-tabs { padding-inline: var(--e-4); }
 }
@@ -564,11 +559,6 @@ body:has(.tablero) main { width: calc(100% - 2 * clamp(16px, 2.4vw, 40px)); max-
 .ojo { margin: 0 0 var(--e-3); padding: 0.5rem 0.7rem; border-radius: 8px; background: var(--mango); color: var(--noche); font-size: 0.98rem; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; } .ojo b { font-weight: 900; }
 .ped__ord .ojo { display: block; margin: 0.4rem 0 0; } .ped__ord .ojo b { color: inherit; }
 .ya-pago { justify-self: start; min-height: 36px; margin-top: 0.35rem; padding: 0 0.8rem; border: 1.5px solid var(--mango); border-radius: 8px; background: none; color: var(--mango); font: 800 0.9rem/1 var(--f-texto); cursor: pointer; }
-.cartas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: var(--e-4); margin: 0; padding: 0; list-style: none; }
-.carta { display: grid; align-content: start; gap: 0.5rem; padding: 1.1rem; border-radius: var(--r-3); background: var(--sup-1); } .carta.ya { opacity: 0.62; }
-.carta p { margin: 0; } .carta h2 { margin: 0; font: 400 1.4rem/1.15 var(--f-letrero); overflow-wrap: anywhere; }
-.carta__de { display: flex; justify-content: space-between; gap: 1rem; color: var(--mango); } .carta__de small { color: var(--texto-2); font-weight: 700; }
-.carta__quien a { color: var(--crema); font-weight: 800; } .carta__acc { display: flex; align-items: center; gap: 1rem; margin-top: 0.4rem; } .carta .b-cancela { width: auto; margin: 0; color: var(--texto-2); }
 .login form.muestra label { display: none; }
 
 /* App instalada */
@@ -585,3 +575,30 @@ body:has(.tablero) main { width: calc(100% - 2 * clamp(16px, 2.4vw, 40px)); max-
   html.con-teclado .login-main { place-items: start center; min-height: 0; padding-top: calc(0.9rem + env(safe-area-inset-top, 0px)); padding-bottom: 1rem; } html.con-teclado .login { padding-bottom: 0; } html.con-teclado .login__logo { width: 120px; margin-bottom: 0.6rem; } html.con-teclado .login .sub { display: none; } html.con-teclado .login form { margin-top: 0.9rem; gap: 0.8rem; }
 }
 html.con-teclado .barra-guardar { display: none; } html.con-teclado .editor-dlg { max-height: var(--vv-alto); }
+
+/* ---------- Google Business: todavía no está conectado ---------- */
+.k-pronto { background: none; border: 1.5px dashed var(--linea-fuerte); } .k-pronto b { grid-column: 1 / -1; color: var(--texto-2); font-size: clamp(1.6rem, 1rem + 1.3vw, 2.2rem); }
+
+/* ---------- Respuestas: el chat a un lado, el catering al otro ---------- */
+.respuestas #lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--e-5) var(--e-6); } .respuestas #lista > .empty { grid-column: 1 / -1; }
+.resp > h2 { display: flex; align-items: center; gap: 0.7rem; margin-bottom: var(--e-3); font: 400 1.45rem/1.1 var(--f-letrero); } .resp > h2 .n { display: grid; place-items: center; min-width: 30px; height: 30px; padding: 0 8px; border-radius: 99px; background: var(--mango); color: var(--noche); font: 900 1rem/1 var(--f-texto); }
+.cartas { display: grid; gap: var(--e-3); margin: 0; padding: 0; list-style: none; }
+.carta { display: grid; align-content: start; gap: 0.55rem; padding: 1.1rem; border-radius: var(--r-3); background: var(--sup-1); } .carta.ya { opacity: 0.66; } .carta p { margin: 0; overflow-wrap: anywhere; } .carta h3 { margin: 0; font: 900 1.25rem/1.25 var(--f-texto); overflow-wrap: anywhere; }
+.carta__de { display: flex; justify-content: space-between; gap: 1rem; } .carta__de small { color: var(--texto-2); font-size: 0.92rem; font-weight: 700; }
+.carta__res { padding: 0.7rem 0.85rem; border-radius: 10px; background: var(--sup-2); } .carta__res b { font-size: 0.9rem; color: var(--texto-2); } .carta__res ul { display: grid; gap: 0.2rem; margin: 0.3rem 0 0; padding: 0; list-style: none; } .carta__res li { font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.carta__quien { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; } .carta__quien a { color: var(--crema); font-weight: 800; } .carta__acc { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 0.3rem; } .carta .b-cancela { margin: 0; color: var(--texto-2); font-size: 0.98rem; } .carta .b-cancela:hover { color: var(--crema); }
+.resp details { margin-top: var(--e-4); } .resp summary { width: max-content; min-height: 44px; display: flex; align-items: center; color: var(--texto-2); font-weight: 800; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; list-style: none; } .resp summary::-webkit-details-marker { display: none; }
+@media (max-width: 860px) { .respuestas #lista { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Cocina en el celular: cabecera de un solo renglón y, si hace falta, la página girada ----------
+   Al final porque le gana a la cabecera de dos filas del celular parado. */
+.compacta body.cocina .carpa { padding-top: 0; } .compacta .cocina .carpa__fila { flex-wrap: nowrap; gap: 10px; min-height: 46px; padding: 0 max(10px, env(safe-area-inset-right, 0px)) 0 max(10px, env(safe-area-inset-left, 0px)); }
+.compacta .cocina .sello { width: 34px; height: 34px; } .compacta .cocina .menu { order: 0; flex: 1 1 0; width: auto; min-width: 0; margin: 0; padding: 0; gap: 16px; justify-content: flex-start; overflow-x: auto; }
+.compacta .cocina .menu a { min-height: 46px; padding: 0 2px; font-size: 0.98rem; } .compacta .cocina .menu .largo { display: none; } .compacta .cocina .menu .corto { display: inline; }
+.compacta .cocina .cuenta-btn { width: 40px; min-height: 36px; justify-content: center; padding: 0; font-size: 0; gap: 0; }
+.girada, .girada body.cocina { overflow: hidden; } html.girada { height: 100%; background: var(--noche); }
+.girada body.cocina { --alto: 100vw; --alto: 100dvw; position: fixed; top: 0; left: 100vw; width: 100vh; width: 100dvh; margin: 0; transform: rotate(90deg); transform-origin: 0 0; }
+html.baja { font-size: 15px; } .baja .cocina .ticket header { flex-wrap: wrap; gap: 0 6px; } .baja .cocina .ticket.tarde .t { padding: 0.05rem 0.4rem; } .baja .cocina .b-coc { min-height: 42px; } .baja .cocina .b-cancela { min-height: 32px; }
+/* girada, lo de arriba del celular queda a la izquierda */
+.girada body.cocina > main { padding-left: max(8px, env(safe-area-inset-top, 0px)); padding-right: max(8px, env(safe-area-inset-bottom, 0px)); padding-bottom: 8px; } .girada .cocina .carpa__fila { padding-left: max(10px, env(safe-area-inset-top, 0px)); padding-right: max(10px, env(safe-area-inset-bottom, 0px)); }
+

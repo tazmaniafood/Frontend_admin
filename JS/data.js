@@ -116,18 +116,18 @@ function aviso(txt,deshacer){ // con deshacer (función) sale un botón y el avi
   t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),deshacer?7000:1800);
 }
 
-window.PF={VIVO,api,guardarFotos,ESTADOS,vis,pastilla,MEDIOS,load,save,reset(){const d=seed();save(d);return d},fmt,hace,minutos,aviso,pendientes};
+window.PF={VIVO,api,guardarFotos,ESTADOS,vis,pastilla,MEDIOS,load,save,reset(){const d=seed();save(d);return d},fmt,hace,minutos,aviso,pendientes,respuestas};
 /* Cuántos pedidos esperan, al lado de Cocina y de Entregas en el menú */
 function pendientes(){
   const d=load(),coc=d.filter(o=>['nuevo','cocina1','cocina2'].includes(o.estado)),ent=d.filter(o=>o.estado==='listo');
   const pon=(k,n,tarde)=>{const el=document.querySelector(`[data-hay="${k}"]`);if(!el)return;el.textContent=n||'';el.classList.toggle('tarde',!!tarde)};
   pon('cocina',coc.length,coc.some(o=>minutos(o.creado)>=15));pon('entregas',ent.length);
 }
-/* mensajes sin responder, cada 30 segundos */
-async function mensajes(){if(!VIVO||document.hidden)return;try{const n=(await api('/mensajes')).filter(m=>!m.atendido).length,el=document.querySelector('[data-hay="mensajes"]');if(el)el.textContent=n||''}catch(e){}}
+/* lo que falta por responder (chat y catering), cada 30 segundos */
+async function respuestas(){if(!VIVO||document.hidden)return;try{const n=(await api('/mensajes')).filter(m=>!m.atendido).length,el=document.querySelector('[data-hay="respuestas"]');if(el)el.textContent=n||''}catch(e){}}
 if(VIVO)try{copia=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
 document.addEventListener('DOMContentLoaded',()=>{reloj();pendientes();setInterval(pendientes,15000);
-  if(VIVO){traer();mensajes();setInterval(mensajes,30000);setInterval(()=>{if(!document.hidden)traer()},8000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)traer()})}
+  if(VIVO){traer();respuestas();setInterval(respuestas,30000);setInterval(()=>{if(!document.hidden)traer()},8000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)traer()})}
   if(!VIVO){const p=document.createElement('p');p.className='sin-red muestra';p.textContent='Muestra con pedidos inventados. El panel de verdad está en admin.palfilo.com.';document.querySelector('main')?.prepend(p)}
 });
 window.addEventListener('storage',pendientes);

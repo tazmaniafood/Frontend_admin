@@ -6,7 +6,7 @@
 (()=>{
 const KEY='palfilo-admin-sesion';
 const MUESTRA=/\.github\.io$/.test(location.hostname);
-const ADMIN={rol:MUESTRA?'Muestra':'Admin',inicio:MUESTRA?'estadisticas.html':'cocina.html',paginas:['estadisticas.html','cocina.html','entregas.html','todos-pedidos.html','mensajes.html']};
+const ADMIN={rol:MUESTRA?'Muestra':'Admin',inicio:MUESTRA?'estadisticas.html':'cocina.html',paginas:['estadisticas.html','cocina.html','entregas.html','todos-pedidos.html','respuestas.html']};
 const USUARIOS={admin:ADMIN};
 const TODAS=ADMIN.paginas;
 const get=()=>{try{return JSON.parse(sessionStorage.getItem(KEY))}catch(e){return null}};

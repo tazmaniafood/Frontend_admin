@@ -17,6 +17,6 @@
   "shortcuts": [
     { "name": "Cocina", "url": "./Pages/cocina.html", "icons": [{ "src": "IMG/App/icono-192.png", "sizes": "192x192" }] },
     { "name": "Entregas", "url": "./Pages/entregas.html", "icons": [{ "src": "IMG/App/icono-192.png", "sizes": "192x192" }] },
-    { "name": "Mensajes", "url": "./Pages/mensajes.html", "icons": [{ "src": "IMG/App/icono-192.png", "sizes": "192x192" }] }
+    { "name": "Respuestas", "url": "./Pages/respuestas.html", "icons": [{ "src": "IMG/App/icono-192.png", "sizes": "192x192" }] }
   ]
 }
