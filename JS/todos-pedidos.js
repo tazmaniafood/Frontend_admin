@@ -22,7 +22,7 @@ function evidencia(o){
 const PASO={nuevo:1,cocina1:2,cocina2:2,listo:3,entregado:4};
 function ruta(o){
   const v=PF.vis(o),p=PASO[o.estado]||0,sin=o.estado==='cancelado';
-  const nota=sin?'':o.estado==='nuevo'?'Falta que lo acepten':p===2?'Lo está preparando':p===3?(o.tipo==='llevar'?'Pasan a recogerlo':'Va para donde el cliente'):o.entregado?new Date(o.entregado).toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'}):'';
+  const nota=sin?'':o.estado==='nuevo'?'Falta empezarlo':p===2?'En la cocina':p===3?(o.tipo==='llevar'?'Pasan a recogerlo':'Va para donde el cliente'):o.entregado?new Date(o.entregado).toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'}):'';
   return `<div class="ruta" style="--c:${v.c}"><b>${v.t}</b>${sin?'':`<span class="pasos" role="img" aria-label="Paso ${p} de 4">${[1,2,3,4].map(i=>`<i${i<=p?' class="ya"':''}></i>`).join('')}</span>`}${nota?`<small>${nota}</small>`:''}</div>`;
 }
 function fila(o){

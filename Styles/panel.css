@@ -3,12 +3,12 @@
    Se apoya en palfilo.css (tokens y componentes de la guía) y arma las
    piezas propias del panel solo con esos tokens: tablero de cocina,
    entregas, tabla de pedidos, estadísticas y editor del menú.
-   Colores de estado: nuevo crema, Cocinero 1 cian, Cocinero 2 mango, listo lima
+   Colores de estado: nuevo crema, en preparación mango, listo lima
    y cancelado tomate. Estadísticas: ventas cian, platos mango.
    Ninguna letra brilla.
    ===================================================================== */
 :root {
-  --e-nuevo: var(--crema); --e-c1: var(--cian); --e-c2: var(--mango); --e-listo: var(--lima); --e-cancelado: var(--tomate);
+  --e-nuevo: var(--crema); --e-prep: var(--mango); --e-listo: var(--lima); --e-cancelado: var(--tomate);
   --ola-t: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 16' preserveAspectRatio='none'%3E%3Cpath d='M0 0H28V5C28 12 21.7 16 14 16S0 12 0 5Z' fill='%23FF2440'/%3E%3C/svg%3E");
   --ola-c: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 16' preserveAspectRatio='none'%3E%3Cpath d='M0 0H28V5C28 12 21.7 16 14 16S0 12 0 5Z' fill='%2300B9FF'/%3E%3C/svg%3E");
   --ola-l: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 16' preserveAspectRatio='none'%3E%3Cpath d='M0 0H28V5C28 12 21.7 16 14 16S0 12 0 5Z' fill='%237CFF6B'/%3E%3C/svg%3E");
@@ -133,9 +133,9 @@ main { width: min(100% - 2 * clamp(var(--e-4), 2.4vw, 40px), 1480px); margin-inl
 /* =====================================================================
    Cocina: cada pedido se acepta y se avanza con botones
    ===================================================================== */
-.tablero { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e-4); align-items: stretch; min-height: calc(100dvh - 240px); }
+.tablero { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-4); align-items: stretch; min-height: calc(100dvh - 240px); }
 .col { --c: var(--e-nuevo); display: flex; flex-direction: column; background: var(--sup-1); border-radius: var(--r-4); overflow: hidden; }
-.col[data-estado="cocina1"] { --c: var(--e-c1); } .col[data-estado="cocina2"] { --c: var(--e-c2); } .col[data-estado="listo"] { --c: var(--e-listo); }
+.col[data-estado="cocina1"] { --c: var(--e-prep); } .col[data-estado="listo"] { --c: var(--e-listo); }
 .col h2 { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); min-height: 70px; padding: var(--e-2) var(--e-4); font: 400 1.45rem/1.05 var(--f-letrero); color: var(--noche); background: var(--c); }
 .col h2 .n { font: 400 2.1rem/1 var(--f-letrero); font-variant-numeric: tabular-nums; }
 .lista { flex: 1; display: grid; align-content: start; gap: var(--e-3); padding: var(--e-3); min-height: 130px; }
@@ -152,15 +152,13 @@ main { width: min(100% - 2 * clamp(var(--e-4), 2.4vw, 40px), 1480px); margin-inl
 .ticket li small { display: block; margin-top: 2px; font-size: 0.92rem; font-weight: 700; color: color-mix(in srgb, var(--noche) 78%, var(--crema)); }
 /* pasó de 15 minutos: el tiempo se pinta de rojo, el papel no */
 .ticket.tarde .t { padding: 0.15rem 0.55rem; border-radius: 6px; background: var(--tomate); color: var(--crema); }
-.acepta { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-2); }
-.acepta p { grid-column: 1 / -1; font-size: 0.92rem; font-weight: 800; }
 .b-coc { width: 100%; min-height: 58px; padding: 0.2rem 0.4rem 0; border: 0; border-radius: 10px; color: var(--noche); font: 400 1.15rem/1.05 var(--f-letrero); transition: translate 0.15s var(--ease), filter 0.15s; }
 .b-coc:hover { filter: brightness(1.08); } .b-coc:active { translate: 0 2px; }
-.b-coc.c1 { background: var(--e-c1); } .b-coc.c2 { background: var(--e-c2); } .b-coc.listo { background: var(--noche); color: var(--e-listo); font-size: 1.3rem; } .b-coc.listo:hover { filter: none; background: #241c38; }
+.b-coc.prep { background: var(--e-prep); font-size: 1.3rem; } .b-coc.listo { background: var(--noche); color: var(--e-listo); font-size: 1.3rem; } .b-coc.listo:hover { filter: none; background: #241c38; }
 .b-cancela { display: block; min-height: 40px; margin: 6px auto 0; padding: 0 0.6rem; border: 0; background: none; color: color-mix(in srgb, var(--noche) 72%, var(--crema)); font-size: 0.88rem; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
 .b-cancela:hover { color: #B3001B; }
 .ticket :focus-visible { outline-color: var(--uva); }
-/* Cocina fija: la página mide lo que la pantalla y los 4 tableros van siempre uno al lado del otro.
+/* Cocina fija: la página mide lo que la pantalla y los 3 tableros van siempre uno al lado del otro.
    Cada uno baja por su cuenta cuando se llena; la cabecera y los títulos no se mueven. */
 body.cocina { --alto: 100dvh; display: flex; flex-direction: column; height: var(--alto); min-height: 0; overflow: hidden; }
 body.cocina > .carpa { flex: none; } body.cocina > .pie { display: none; }
@@ -168,14 +166,14 @@ body.cocina > main { flex: 1; min-height: 0; display: flex; flex-direction: colu
 body.cocina .tablero { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); } body.cocina .col { min-width: 0; min-height: 0; } body.cocina .col h2 { flex: none; }
 body.cocina .lista { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--linea-fuerte) transparent; } body.cocina .ticket { overflow-wrap: break-word; min-width: 0; }
 
-/* pantallas angostas (celular acostado, tableta): todo más apretado para que quepan los 4 */
+/* pantallas angostas (celular acostado, tableta): todo más apretado para que quepan los 3 */
 .compacta body.cocina > main { width: auto; padding: 8px max(8px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); }
 .compacta .cocina .tablero { gap: 8px; } .compacta .cocina .col { border-radius: 10px; }
 .compacta .cocina .col h2 { min-height: 36px; padding: 2px 10px; gap: 6px; font-size: 1.05rem; white-space: nowrap; } .compacta .cocina .col h2 .n { font-size: 1.3rem; }
 .compacta .cocina .lista { gap: 7px; padding: 7px; } .compacta .cocina .lista .empty { padding: 10px 4px; font-size: 0.92rem; }
 .compacta .cocina .ticket { padding: 8px 9px; } .compacta .cocina .ticket header b { font-size: 1.25rem; } .compacta .cocina .ticket .t { font-size: 0.84rem; } .compacta .cocina .ticket .para { padding-bottom: 5px; font-size: 0.82rem; line-height: 1.25; }
 .compacta .cocina .ticket ul { margin: 7px 0 9px; gap: 5px; } .compacta .cocina .ticket li { font-size: 0.98rem; line-height: 1.2; } .compacta .cocina .ticket li small { font-size: 0.86rem; }
-.compacta .cocina .acepta { grid-template-columns: repeat(auto-fit, minmax(4.9rem, 1fr)); gap: 5px; } .compacta .cocina .acepta p { font-size: 0.84rem; } .compacta .cocina .b-coc { min-height: 46px; font-size: 0.98rem; } .compacta .cocina .b-coc.listo { font-size: 1.1rem; } .compacta .cocina .b-cancela { min-height: 36px; margin-top: 2px; font-size: 0.82rem; }
+.compacta .cocina .b-coc { min-height: 46px; font-size: 0.98rem; } .compacta .cocina .b-coc:is(.listo, .prep) { font-size: 1.1rem; } .compacta .cocina .b-cancela { min-height: 36px; margin-top: 2px; font-size: 0.82rem; }
 .compacta .cocina .avisos-pide { flex: none; margin: 0 0 8px; padding: 5px 10px; font-size: 0.9rem; }
 
 /* =====================================================================

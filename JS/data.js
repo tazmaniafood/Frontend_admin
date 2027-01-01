@@ -5,12 +5,12 @@
 (()=>{
 const VIVO=!window.PF_AUTH?.muestra,KEY=VIVO?'palfilo-admin-vivo':'palfilo-admin',MIN=60000;
 /* Estados del pedido (los mismos colores en todo el panel; ver --e-* en panel.css):
-   nuevo -> en preparación (cocinero 1 o 2) -> listo -> entregado, o cancelado en cualquier momento.
+   nuevo -> en preparación (cocina1 o cocina2) -> listo -> entregado, o cancelado en cualquier momento.
    Un pedido "listo" se muestra como "En reparto" si es a domicilio y "Para llevar" si se recoge. */
 const ESTADOS={
   nuevo:{t:'Nuevo',c:'#FFF1DC'},
-  cocina1:{t:'Cocinero 1',c:'#00B9FF'},
-  cocina2:{t:'Cocinero 2',c:'#FFB700'},
+  cocina1:{t:'En preparación',c:'#FFB700'},
+  cocina2:{t:'En preparación',c:'#FFB700'},
   listo:{t:'Listo',c:'#7CFF6B'},
   entregado:{t:'Entregado',c:'#7CFF6B'},
   cancelado:{t:'Cancelado',c:'#FF2440'}

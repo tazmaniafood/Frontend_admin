@@ -1,4 +1,4 @@
-/* Cocina siempre acostada en el celular: los 4 tableros uno al lado del otro.
+/* Cocina siempre acostada en el celular: los 3 tableros uno al lado del otro.
    - Si el celular lo permite (app instalada en Android), se le pide al sistema que gire y se quede así.
    - Si no (iPhone o navegador), la página se dibuja girada: al voltear el celular queda derecha,
      aunque tenga bloqueado el giro de pantalla.
